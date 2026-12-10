@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101418"><link rel="icon" href="data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#101418"/><rect x="104" y="300" width="64" height="108" rx="10" fill="#ffd84a"/><rect x="200" y="236" width="64" height="172" rx="10" fill="#ffd84a"/><rect x="296" y="172" width="64" height="236" rx="10" fill="#ffd84a"/><path d="M104 214 L232 142 L300 186 L412 104" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="412" cy="104" r="22" fill="#fff"/></svg>">
+<meta name="theme-color" content="#101418"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%2296%22 fill=%22%23101418%22/%3E%3Crect x=%22104%22 y=%22300%22 width=%2264%22 height=%22108%22 rx=%2210%22 fill=%22%23ffd84a%22/%3E%3Crect x=%22200%22 y=%22236%22 width=%2264%22 height=%22172%22 rx=%2210%22 fill=%22%23ffd84a%22/%3E%3Crect x=%22296%22 y=%22172%22 width=%2264%22 height=%22236%22 rx=%2210%22 fill=%22%23ffd84a%22/%3E%3Cpath d=%22M104 214 L232 142 L300 186 L412 104%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%2222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%22412%22 cy=%22104%22 r=%2222%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <title>PlanX – Finanzplanung</title>
 <meta name="claude:search" content="Lokale Finanzplanungs-App für Gründer: Parameter, Unternehmen, Umsatz, Investitionen, Personal, Aufwände und Finanzierung für vier Jahre, erstes Jahr monatlich. Berechnet Liquiditätsplan, Ergebnisübersicht bzw. Bilanz und GuV, Steuern, SVS und Kennzahlen mit Grafiken; Szenarien und Export als HTML, PDF und JSON.">
 <style>
@@ -25,6 +25,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;margin:8px 0 12px}.sl{display:grid;gap:4px}.sl span{display:flex;justify-content:space-between;gap:8px}.sl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.sl input[type=range]{width:100%;accent-color:var(--ink)}
 .t.as td:first-child{font-weight:600;width:28%;white-space:normal}.t.as td{vertical-align:top;line-height:1.45}
 .rp .toc{columns:2;padding-left:20px}.rp .cover{min-height:38vh;display:flex;flex-direction:column;justify-content:flex-end}
+.dlbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px max(3vw,14px);background:light-dark(#fff8d6,#2a2610);border-bottom:1px solid var(--ln);font-size:14px}.dlbar[hidden]{display:none}.dlbar span{flex:1 1 320px}.dlbar a.btn{text-decoration:none;white-space:nowrap}
+.foot p+p{margin-top:6px}
 </style>
 </head>
 <body>
@@ -53,6 +55,7 @@ nav a.on{color:var(--ink);border-color:var(--y)}
     <span id="saved" aria-live="polite"></span>
   </div>
 </header>
+<div id="dlBar" class="dlbar no-print" hidden><span><b>PlanX gibt es auch als Datei.</b> Herunterladen und per Doppelklick öffnen – läuft ohne Internet, die Daten bleiben auf Deinem Rechner.</span><a class="btn pri sm" href="PlanX.html" download="PlanX.html">⤓ PlanX herunterladen</a><button class="btn ic sm" id="dlX" title="Hinweis ausblenden" aria-label="Hinweis ausblenden">✕</button></div>
 <div class="stick no-print"><nav id="nav"></nav>
 
 <style>
@@ -144,7 +147,7 @@ dialog::backdrop{background:#0008}
 <style>
 .foot{border-top:1px solid var(--ln);padding:16px max(3vw,14px) 28px;color:var(--sl);font-size:12.5px;line-height:1.5}.foot p{margin:0;max-width:110ch}
 </style>
-<footer class="foot no-print"><p><b>PlanX</b> – Planrechnung ohne Gewähr. Die Berechnungen (insbesondere Steuern und Sozialversicherung) sind vereinfacht und ersetzen keine Steuer- oder Rechtsberatung. Alle Daten bleiben lokal in diesem Browser. PlanX ist kein Produkt der Wirtschaftskammer Österreich (WKO) oder der Austria Wirtschaftsservice (aws) und steht in keiner Verbindung zu Plan4You.</p></footer>
+<footer class="foot no-print"><p><b>PlanX</b> – Planrechnung ohne Gewähr. Die Berechnungen (insbesondere Steuern und Sozialversicherung) sind vereinfacht und ersetzen keine Steuer- oder Rechtsberatung. Alle Daten bleiben lokal in diesem Browser. PlanX ist kein Produkt der Wirtschaftskammer Österreich (WKO) oder der Austria Wirtschaftsservice (aws) und steht in keiner Verbindung zu Plan4You.</p><p class="web-only" hidden><a href="PlanX.html" download="PlanX.html">PlanX als Datei herunterladen</a> · <a href="https://github.com/piskernik/planx" rel="noopener">Quellcode auf GitHub</a> (MIT-Lizenz)</p></footer>
 <div id="rep" class="rp"></div>
 <dialog id="dlg"><form method="dialog" id="dlgF"></form></dialog>
 <input type="file" id="fileIn" accept="application/json,.json" hidden>
@@ -1082,6 +1085,9 @@ $('#main').addEventListener('paste',e=>{const el=e.target;if(!el.dataset||!el.da
   for(const cells of lines){if(!tr)break;const row=[...tr.querySelectorAll('input[data-g]')].filter(vis);cells.forEach((c,j)=>{const inp=row[start+j];if(inp&&c.trim()!==''){inp.value=c.trim();gSet(inp);n++}});
     do{tr=tr.nextElementSibling}while(tr&&!tr.querySelector('input[data-g]'))}
   save();render();msg(n+' Werte eingefügt.')});
+/* Online-Version: Hinweis auf die Datei-Version (einmal ausblendbar) */
+if(/^https?:$/.test(location.protocol)){document.querySelectorAll('.web-only').forEach(e=>e.hidden=false);let off=false;try{off=localStorage.getItem('planx.dlHint')==='off'}catch(e){}
+  const bar=$('#dlBar');if(bar&&!off)bar.hidden=false;$('#dlX').addEventListener('click',()=>{bar.hidden=true;try{localStorage.setItem('planx.dlHint','off')}catch(e){}})}
 /* PWA: nur wenn über http(s) ausgeliefert (file:// unterstützt keine Service Worker) */
 if(/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);const ic=document.createElement('link');ic.rel='apple-touch-icon';ic.href='icon-192.png';document.head.appendChild(ic);navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 let lastTab=null;window.addEventListener('hashchange',()=>{render();if(tab()!==lastTab){scrollTo(0,0);lastTab=tab()}});
