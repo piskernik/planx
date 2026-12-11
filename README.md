@@ -24,7 +24,7 @@ PlanX ist eine Finanz- und Liquiditätsplanung für Gründerinnen und Gründer s
 
 - **Online:** Seite öffnen und im Browser installieren (Chrome/Edge: Symbol in der Adressleiste; Safari: Teilen → „Zum Home-Bildschirm“ bzw. „Zum Dock hinzufügen“).
 - **Lokal:** `PlanX.html` herunterladen und doppelklicken. Lokal funktioniert alles außer Installation und Offline-Modus.
-- **Sichern:** „Speichern“ legt eine `.planx.json`-Datei ab, die sich später wieder laden lässt. Daten im Browser können beim Löschen der Browserdaten verloren gehen – sichere deshalb regelmäßig.
+- **Sichern:** „Speichern“ legt eine `.planx`-Datei ab (lesbares JSON), die sich später wieder laden lässt. Daten im Browser können beim Löschen der Browserdaten verloren gehen – sichere deshalb regelmäßig.
 
 ## Selbst hosten
 
@@ -37,6 +37,9 @@ Den ganzen Ordner auf einen beliebigen Webserver mit https legen (z. B. GitHub P
 | `manifest.webmanifest`, `sw.js`, `icon*` | PWA (Installation, offline) |
 
 ## Hinweise
+
+Wie PlanX rechnet und was bewusst vereinfacht ist, steht in der App unter **Annahmen und Vereinfachungen** (Link in der Fußzeile bzw. `PlanX.html#annahmen`) und als Anhang im Bericht.
+
 
 PlanX ist eine Planrechnung **ohne Gewähr**. Die Berechnungen (insbesondere Steuern und Sozialversicherung) sind vereinfacht und ersetzen keine Steuer- oder Rechtsberatung. Prüfe die Ergebnisse vor Bank- oder Förderanträgen mit deiner Steuerberatung.
 

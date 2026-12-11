@@ -27,6 +27,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .rp .toc{columns:2;padding-left:20px}.rp .cover{min-height:38vh;display:flex;flex-direction:column;justify-content:flex-end}
 .dlbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px max(3vw,14px);background:light-dark(#fff8d6,#2a2610);border-bottom:1px solid var(--ln);font-size:14px}.dlbar[hidden]{display:none}.dlbar span{flex:1 1 320px}.dlbar a.btn{text-decoration:none;white-space:nowrap}
 .foot p+p{margin-top:6px}
+.ann{margin:4px 0 14px;padding-left:20px;line-height:1.5}.ann li{margin:3px 0;max-width:80ch}
 </style>
 </head>
 <body>
@@ -147,10 +148,10 @@ dialog::backdrop{background:#0008}
 <style>
 .foot{border-top:1px solid var(--ln);padding:16px max(3vw,14px) 28px;color:var(--sl);font-size:12.5px;line-height:1.5}.foot p{margin:0;max-width:110ch}
 </style>
-<footer class="foot no-print"><p><b>PlanX</b> – Planrechnung ohne Gewähr. Die Berechnungen (insbesondere Steuern und Sozialversicherung) sind vereinfacht und ersetzen keine Steuer- oder Rechtsberatung. Alle Daten bleiben lokal in diesem Browser. PlanX ist kein Produkt der Wirtschaftskammer Österreich (WKO) oder der Austria Wirtschaftsservice (aws) und steht in keiner Verbindung zu Plan4You.</p><p class="web-only" hidden><a href="PlanX.html" download="PlanX.html">PlanX als Datei herunterladen</a> · <a href="https://github.com/piskernik/planx" rel="noopener">Quellcode auf GitHub</a> (MIT-Lizenz)</p></footer>
+<footer class="foot no-print"><p><b>PlanX</b> – Planrechnung ohne Gewähr. Die Berechnungen (insbesondere Steuern und Sozialversicherung) sind vereinfacht und ersetzen keine Steuer- oder Rechtsberatung. Alle Daten bleiben lokal in diesem Browser. PlanX ist kein Produkt der Wirtschaftskammer Österreich (WKO) oder der Austria Wirtschaftsservice (aws) und steht in keiner Verbindung zu Plan4You.</p><p><a href="#annahmen">Annahmen und Vereinfachungen</a><span class="web-only" hidden> · <a href="PlanX.html" download="PlanX.html">PlanX als Datei herunterladen</a> · <a href="https://github.com/piskernik/planx" rel="noopener">Quellcode auf GitHub</a> (MIT-Lizenz)</span></p></footer>
 <div id="rep" class="rp"></div>
 <dialog id="dlg"><form method="dialog" id="dlgF"></form></dialog>
-<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<input type="file" id="fileIn" accept=".planx,.json,application/json" hidden>
 
 <script>
 {
@@ -260,7 +261,7 @@ function calc(p,d){
   const coll=Z(),fa=Z(),U=Z(),stock=Z(),pur=Z(),paidM=Z();
   const sHW=BIL?stockSeries(d.lagerHW||S0()):Z(NX),sFE=BIL?stockSeries(d.lagerFE||S0()):Z(NX),hw0=BIL?+vj.hw||0:0,fe0=BIL?+vj.fe||0:0,rhb0=BIL?+vj.rhb||0:0;
   for(let t=0;t<N;t++){coll[t]=(1-a)*(1-dub)*g(R,t-zk)+a*g(R,t+kk);fa[t]=(1-a)*dub*R[t];U[t]=mat[t]+bez[t]+hw[t];let s=0;for(let j=1;j<=nl;j++)s+=mat[t+j]||0;stock[t]=s}
-  const bestV=Z();for(let t=0;t<N;t++){pur[t]=U[t]+stock[t]-(t?stock[t-1]:rhb0)+sHW[t]-(t?sHW[t-1]:hw0);bestV[t]=BIL?sFE[t]-(t?sFE[t-1]:fe0):0}
+  const bestV=Z();for(let t=0;t<N;t++){bestV[t]=BIL?sFE[t]-(t?sFE[t-1]:fe0):0;pur[t]=U[t]+stock[t]-(t?stock[t-1]:rhb0)+sHW[t]-(t?sHW[t-1]:hw0)+bestV[t]}
   for(let t=0;t<N;t++)paidM[t]=t-zl>=0?pur[t-zl]:0;
   /* Eröffnungsbilanz: Forderungen / Verbindlichkeiten aus dem Vorjahr */
   const vjF=Z(),vjV=Z();vjF[Math.min(3,Math.round((+vj.fordT||0)/30))]=+vj.ford||0;vjV[Math.min(3,Math.round((+vj.verbT||0)/30))]=+vj.verb||0;
@@ -301,7 +302,7 @@ function calc(p,d){
     let bank=+m.bank0||0;const o={ebt:Z(),bank:Z(),zKK:Z(),zB:Z(),inc:Z(),mExp:Z(),afa:Z(),flow:Z()};
     for(let t=0;t<N;t++){const y=Math.floor(t/12);
       const zKK=bank<0?-bank*(+m.zKK[y]||0)/1200:0,zB=bank>0?bank*(+m.zB[y]||0)/1200:0;
-      const inc=(BIL?R[t]:coll[t]+vjF[t])+se[t]+bestV[t],mE=BIL?U[t]:paidM[t]+vjV[t],fA=BIL?fa[t]:0,afa=t%12===11?afaY[y]:0;
+      const inc=(BIL?R[t]:coll[t]+vjF[t])+se[t]+bestV[t],mE=BIL?U[t]+bestV[t]:paidM[t]+vjV[t],fA=BIL?fa[t]:0,afa=t%12===11?afaY[y]:0;
       const ebt=inc-mE-pers[t]-awAll[t]-liz[t]-kgeb[t]-fA-svs[t]-navst[t]-afa-zL[t]-zKK+zB+zusch[t];
       const flow=coll[t]+vjF[t]+se[t]+zusch[t]+bar[t]+sach[t]+kIn[t]-paidM[t]-vjV[t]-pers[t]-awAll[t]-liz[t]-kgeb[t]-svs[t]-navst[t]-invCash[t]-tilg[t]-zL[t]-zKK+zB-taxPaid[t]-entn[t]+ustIn[t]-vstC[t]-ustP[t];
       bank+=flow;o.ebt[t]=ebt;o.bank[t]=bank;o.zKK[t]=zKK;o.zB[t]=zB;o.inc[t]=inc;o.mExp[t]=mE;o.afa[t]=afa;o.flow[t]=flow}
@@ -521,7 +522,7 @@ function balRows(p,r){const B=r.bal,v=k=>[k(null),...B.map(b=>k(b))],m=p.meta,b0
    {hd:'Passiva'},{l:'A. Eigenkapital',v:v(b=>b?b.P.ek:r.ek0),c:'sub'},{l:r.KG?'   Nennkapital, Einlagen, Rücklagen':'   Kapital (Einlagen − Entnahmen)',v:v(b=>b?b.P.ein:r.ek0)},{l:'   Bilanzgewinn/-verlust',v:v(b=>b?b.P.gew:0)},{l:'C. Rückstellungen (Steuerrückstellung)',v:v(b=>b?b.P.rst:0)},
    {l:'D. Verbindlichkeiten',v:v(b=>b?b.P.kred+b.P.kk+b.P.verb+b.P.anz+b.P.ustV+b.P.sonst:r.kvj+v0.verb+v0.sonst),c:'sub'},{l:'   Verbindlichkeiten gegenüber Kreditinstituten',v:v(b=>b?b.P.kred:r.kvj)},{l:'   Finanzbedarf (notwendiger Kreditrahmen)',v:v(b=>b?b.P.kk:0)},{l:'   Verbindlichkeiten aus Lieferungen und Leistungen',v:v(b=>b?b.P.verb:v0.verb)},{l:'   erhaltene Anzahlungen',v:v(b=>b?b.P.anz:0)},{l:'   Verbindlichkeit Finanzamt (Umsatzsteuer)',v:v(b=>b?b.P.ustV:0)},{l:'   Sonstige Verbindlichkeiten',v:v(b=>b?b.P.sonst:v0.sonst)},{l:'= Summe PASSIVA',v:v(b=>b?b.P.s:p0),c:'sum'},{l:'= Summe AKTIVA − Summe PASSIVA',v:v(b=>b?b.A.s-b.P.s:a0-p0)}]}
 function guvRows(p,r){const o=r.o,neg=a=>a.map(v=>-v),yv=a=>[0,a[0]||0,...(EXP?Array(12).fill(0):[]),a[1]||0,a[2]||0,a[3]||0];const t=r.tax;
-  const bl=r.R.map((v,i)=>v+r.se[i]+r.bestV[i]),mat=r.U,soa=r.awAll.map((v,i)=>v+r.liz[i]+r.kgeb[i]+r.fa[i]+r.svs[i]+r.navst[i]);
+  const bl=r.R.map((v,i)=>v+r.se[i]+r.bestV[i]),mat=r.U.map((v,i)=>v+r.bestV[i]),soa=r.awAll.map((v,i)=>v+r.liz[i]+r.kgeb[i]+r.fa[i]+r.svs[i]+r.navst[i]);
   const be=bl.map((v,i)=>v-mat[i]-r.pers[i]-o.afa[i]-soa[i]),fe=o.zB.map((v,i)=>v-r.zL[i]-o.zKK[i]);
   const rows=[{l:'Umsatzerlöse',v:fF(r.R)},...(sum(r.bestV)||r.vj0.fe?[{l:'Bestandsveränderung Halb- und Fertigprodukte',v:fF(r.bestV)}]:[]),{l:'Sonstige betriebliche Erträge',v:fF(r.se)},{l:'= Betriebsleistung',v:fF(bl),c:'sub'},{l:'Materialaufwand und bezogene Leistungen',v:fF(neg(mat))},{l:'Personalaufwand',v:fF(neg(r.pers))},{l:'Abschreibungen',v:fF(neg(o.afa))},{l:'Sonstige betriebliche Aufwendungen',v:fF(neg(soa))},{l:'= Betriebsergebnis',v:fF(be),c:'sub'},{l:'Zinserträge',v:fF(o.zB)},{l:'Zinsaufwand',v:fF(neg(r.zL.map((v,i)=>v+o.zKK[i])))},{l:'= Finanzergebnis',v:fF(fe),c:'sub'},{l:'+ Förderungszuschüsse',v:fF(r.zusch)},{l:'= Ergebnis vor Steuern',v:fF(o.ebt),c:'sub'}];
   if(r.KG)rows.push({l:'− Körperschaftsteuer',v:fF(neg(r.taxExp))},{l:'= Ergebnis nach Steuern / Jahresgewinn',v:fF(r.res),c:'sum'},{l:'Gewinnvortrag',v:[0,0,...(EXP?Array(12).fill(0):[]),ys(r.res,0),ys(r.res,0)+ys(r.res,1),ys(r.res,0)+ys(r.res,1)+ys(r.res,2)]},{l:'= Bilanzgewinn/Bilanzverlust',v:fS(r.res.map((v,i)=>sum(r.res.slice(0,i+1)))),c:'sub'},{hd:'Steuerliche Werte (Jahreswerte)'},{l:'Investitionsfreibetrag',v:yv(t.ifb)},{l:'Steuerlicher Verlustvortrag',v:yv(t.vv)},{l:'Bemessungsgrundlage KöSt',v:yv(t.base)});
@@ -578,7 +579,7 @@ function resultBody(p,r){const BIL=r.BIL;return BIL?`<h3>Liquiditätsplan</h3>${
 function tblY2(p,rows){return `<div class="scroll tall"><table class="t"><thead><tr><th></th><th class="vj">Vorjahr</th>${[0,1,2,3].map(y=>`<th>${yLab(p,y)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>r.hd?`<tr class="hd"><td colspan="6">${esc(r.hd)}</td></tr>`:`<tr class="${r.c||''}"><td>${esc(r.l)}</td>${r.v.map((v,i)=>`<td class="${i?'':'vj '}${v<-.5?'neg':''}">${f0(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 V.ergebnis=()=>{const p=P(),r=calc(p,D());const bad=r.BIL&&r.bal.some(b=>Math.abs(b.A.s-b.P.s)>1);
   return `<div class="ttl"><h2>Ergebnis</h2><div class="row no-print"><button class="btn" data-a="html">HTML erstellen</button><button class="btn pri" data-a="print">PDF erstellen</button><button class="btn" data-a="csv" title="Tabellen als CSV für Excel – Monats- oder Jahreswerte je nach Ansicht">CSV</button><button class="btn" data-a="json">JSON speichern</button><span id="msg" class="hint" style="margin:0"></span></div></div>
-  <p class="hint">${r.BIL?'Bilanzierung':'Einnahmen-/Ausgabenrechnung'} · ${esc(RF[p.meta.rf])} · Szenario „${esc(p.sc[p.act].name)}“. ${p.meta.ku?'Kleinunternehmer: Vorsteuer ist nicht abziehbar und als Aufwand enthalten.':p.meta.ustLiq?'Ergebnis netto; Umsatzsteuer und Vorsteuer sind in der Liquidität berücksichtigt.':'Die Planung erfolgt ohne Umsatzsteuer.'} ${r.BIL?'':'Die Einkommensteuer wird als reine Tarifberechnung (ohne Absetzbeträge) quartalsweise im laufenden Jahr ausgewiesen.'}</p>
+  <p class="hint">${r.BIL?'Bilanzierung':'Einnahmen-/Ausgabenrechnung'} · ${esc(RF[p.meta.rf])} · Szenario „${esc(p.sc[p.act].name)}“. ${p.meta.ku?'Kleinunternehmer: Vorsteuer ist nicht abziehbar und als Aufwand enthalten.':p.meta.ustLiq?'Ergebnis netto; Umsatzsteuer und Vorsteuer sind in der Liquidität berücksichtigt.':'Die Planung erfolgt ohne Umsatzsteuer.'} <a href="#annahmen">Annahmen und Vereinfachungen</a> ${r.BIL?'':'Die Einkommensteuer wird als reine Tarifberechnung (ohne Absetzbeträge) quartalsweise im laufenden Jahr ausgewiesen.'}</p>
   <div class="row"><div class="tabs"><button data-a="rt" data-v="tab" class="${RES==='tab'?'on':''}">Tabelle</button><button data-a="rt" data-v="graf" class="${RES==='graf'?'on':''}">Grafik</button></div></div>
   ${checkBox(p,D(),r)}
   ${RES==='graf'?charts(p,r):resultBody(p,r)}${bad?'<p class="neg">Hinweis: Aktiva und Passiva weichen ab.</p>':''}${noteBox('ergebnis')}`};
@@ -602,7 +603,8 @@ function report(p){const d=D(),r=calc(p,d),c=p.co,old=EXP;EXP=true;
    +sec('kz','Kennzahlen, Deckungsbeitrag und Zinsen',`<h3>Kennzahlen</h3>${kzTable(p,r)}<h3>Deckungsbeitrag und Break-even</h3>${dbTable(p,r,d)}<h3>Zinsen</h3>${tbl(p,zinsRows(p,r))}`)
    +sec('afa','Investitionen, Abschreibungen und Buchwerte',tblY(p,[...r.inv.map(({iv,s})=>({l:`${iv.name} (${f0(iv.ak)} €, ${MON[iv.mo-1]} ${iv.yr}, ${AT[iv.typ][0]}, ND ${iv.nd} J)`,v:[0,1,2,3].map(y=>s.out[y]||0)})),{l:'AfA gesamt',v:r.afaY,c:'sum'},{l:'Anlagevermögen zum Jahresende',v:r.bal.map(b=>b.A.av),c:'sub'}]))
    +sec('pruef','Plausibilitätsprüfung',L.length?`<ul class="cl">${L.map(x=>`<li><i style="background:${x.lv==='rot'?'#c0262d':'#d99a00'}"></i><span>${esc(x.txt)}</span><span></span></li>`).join('')}</ul>`:'<p>Keine Auffälligkeiten.</p>',false)
-   +(notes?sec('notizen','Notizen',notes,false):'');
+   +(notes?sec('notizen','Notizen',notes,false):'')
+   +sec('methodik','Anhang: Annahmen und Vereinfachungen der Berechnung',annahmenHTML());
   const foot=(c.name||'Finanzplan').replace(/["\\]/g,'');
   const h=`<style>@page{@bottom-left{content:"${foot} · Planrechnung";font-size:8pt;color:#555}@bottom-right{content:"Seite " counter(page) " von " counter(pages);font-size:8pt;color:#555}}@page:first{@bottom-left{content:none}@bottom-right{content:none}}</style>
   <div class="cover"><p class="hint" style="margin:0">Planrechnung · ${MONL[p.meta.sm-1]} ${p.meta.sy} bis ${MONL[(p.meta.sm+10)%12]} ${p.meta.sy+4-(p.meta.sm===1?1:0)}</p><h1 style="font-size:34px;margin:6px 0">${esc(c.name||'Finanzplan')}</h1><p>${esc(c.ort)}${c.ort?' · ':''}${esc(RF[p.meta.rf])} · ${r.BIL?'Bilanzierung':'Einnahmen-/Ausgabenrechnung'} · Szenario „${esc(p.sc[p.act].name)}“</p><p>${c.ersteller?'Erstellt von '+esc(c.ersteller)+' · ':''}Stand ${new Date().toLocaleDateString('de-AT')}</p>
@@ -693,8 +695,59 @@ function selfTest(){const T=[],t=(n,ok,det)=>T.push({n,ok:!!ok,det}),near=(a,b,e
   return T}
 function selfTestDlg(){const T=selfTest(),ok=T.filter(x=>x.ok).length;dlgF.innerHTML=`<h3 style="margin-top:0">Selbsttest der Rechenlogik</h3><p class="${ok===T.length?'pos':'neg'}"><b>${ok} von ${T.length} Prüfungen bestanden.</b></p><ul class="cl">${T.map(x=>`<li><i style="background:${x.ok?'var(--pos)':'#c0262d'}"></i><span>${esc(x.n)}<br><small class="hint">${esc(x.det)}</small></span><span>${x.ok?'✓':'✗'}</span></li>`).join('')}</ul><div class="row" style="justify-content:flex-end"><button class="btn pri" value="x">OK</button></div>`;dlg.onclose=null;dlg.showModal()}
 
+/* ---------- Annahmen und Vereinfachungen ---------- */
+function annahmenHTML(){const S_=[
+ ['Allgemein',[
+  'PlanX rechnet 48 Monate ab dem Startmonat. Ein Planjahr umfasst 12 Monate ab Start; beginnt die Planung nicht im Jänner, weichen Planjahre vom Kalenderjahr ab.',
+  'Ergebnisse: Liquiditätsplan und – je nach Gewinnermittlung – Einnahmen-/Ausgabenrechnung oder Plan-Bilanz mit Gewinn- und Verlustrechnung (Gesamtkostenverfahren). Intern wird auch in den Jahren 2–4 monatlich gerechnet; angezeigt werden Jahreswerte.',
+  'Die Bilanz wird über das Bankguthaben (Aktiva) bzw. den Finanzbedarf als notwendigen Kreditrahmen (Passiva) ausgeglichen. Ein eingetragener Kreditrahmen begrenzt nichts; er dient der Prüfliste zum Erkennen von Finanzierungslücken.',
+  'Bei der Einnahmen-/Ausgabenrechnung zählen Umsätze erst bei Zahlungseingang (Zahlungsziele, Anzahlungen und Forderungsausfälle berücksichtigt), Material und Waren erst bei Bezahlung.',
+  'Zwischen Einnahmen-/Ausgabenrechnung und Bilanzierung kann jederzeit gewechselt werden. Ergebnis und Kontostand unterscheiden sich dann wegen der unterschiedlichen Periodenzuordnung.',
+  'Die Planung erfolgt netto. Die Umsatzsteuer kann optional in der Liquidität berücksichtigt werden; Ergebnis und Ertragsteuern bleiben netto.',
+  'Alle Daten liegen nur im Browser. Ist PlanX in mehreren Tabs offen, übernehmen die anderen Tabs Änderungen automatisch; gleichzeitiges Bearbeiten derselben Werte in zwei Tabs solltest Du trotzdem vermeiden.']],
+ ['Zahlungen und Zahlungsziele',[
+  'Kunden: Zahlungsziel von 0, 30, 60 oder 90 Tagen – oder alternativ Anzahlungen in Prozent, 30 bis 90 Tage vor der Lieferung. Beides zugleich ist nicht möglich. Forderungsausfälle werden als Prozentsatz des Umsatzes angesetzt.',
+  'Lieferanten: Zahlungsziel von 0 bis 90 Tagen für Material, Waren und Fremdleistungen.',
+  'Personal, Aufwände, Lizenzen, Sozialversicherung, Investitionen und sonstige Einnahmen werden im Monat ihres Anfalls bezahlt bzw. vereinnahmt.',
+  'Damit Zahlungsziele, Anzahlungen und Lager am Ende von Jahr 4 richtig wirken, rechnet PlanX ein fiktives 5. Jahr mit den Werten des 4. Jahres.']],
+ ['Investitionen und Abschreibung',[
+  'Abschreibung linear oder degressiv mit 30 %. Halbjahresregel: Bei Anschaffung in der zweiten Hälfte des Planjahres wird die halbe Jahres-AfA angesetzt.',
+  'Die AfA wird im letzten Monat des Planjahres gebucht; die Anlage steht ab dem Anschaffungsmonat in der Bilanz. Die Anschaffung wird im Anschaffungsmonat bezahlt.',
+  'Geringwertige Wirtschaftsgüter (Anlagetyp GWG) werden im Anschaffungsjahr voll abgeschrieben; ob der Betrag die GWG-Grenze einhält, prüft PlanX nicht.',
+  'Investitionsfreibetrag 20 % (ökologisch 22 %) für Anschaffungen von 11/2025 bis 12/2026, sonst 10 % bzw. 15 %. Gewinnfreibetrag: Grundfreibetrag 15 % von bis zu 33.000 € Gewinn, darüber investitionsbedingt nach den gesetzlichen Staffeln.']],
+ ['Lager (nur Bilanzierung)',[
+  'Roh-, Hilfs- und Betriebsstoffe: Der Lagerbestand ergibt sich automatisch aus der eingestellten Lagerdauer und dem künftigen Materialeinsatz.',
+  'Handelswaren und Halb-/Fertigprodukte: Bestände zum Monatsende im 1. Jahr, zum Jahresende in den Jahren 2–4; dazwischen wird linear übergeleitet. Ein Wert 0 bedeutet, dass das Lager abgebaut ist.',
+  'Lageraufbau kostet Liquidität (zusätzlicher Einkauf bzw. Herstellung mit dem Lieferanten-Zahlungsziel), ist aber erfolgsneutral: Handelswaren über den Wareneinsatz, Fertigprodukte über die Bestandsveränderung.']],
+ ['Personal',[
+  'Personalaufwand = Bruttogehalt × 12 × Lohnnebenkostenfaktor. Der Faktor gilt jeweils für ein ganzes Planjahr; dass er oberhalb der Höchstbeitragsgrundlage sinkt, wird nicht berücksichtigt.',
+  'Geringfügig Beschäftigte: Brutto × 14 / 12 mit Unfallversicherung und Mitarbeitervorsorge (+2,63 %); Dienstgeberabgabe und Besonderheiten bei mehreren geringfügig Beschäftigten bleiben unberücksichtigt.',
+  'Geschäftsführende Gesellschafter (GSVG): zusätzlich Kommunalsteuer 3 %, DB 3,8 % und DZ 0,42 %. In der GmbH können die SVS-Beiträge von der Gesellschaft getragen werden.']],
+ ['Sozialversicherung der Selbständigen (SVS)',[
+  'Automatische Berechnung für Einzelunternehmen: Pensions-, Kranken- und Selbständigenvorsorge in Prozent der Beitragsgrundlage zwischen Mindest- und Höchstbeitragsgrundlage, Unfallversicherung als Fixbetrag.',
+  'Vorläufige Beiträge: in den ersten drei Jahren auf Basis der Mindest- bzw. der eingegebenen Beitragsgrundlage, danach Einkünfte von vor drei Jahren × Aufwertungszahl. Die Nachbemessung auf die tatsächlichen Einkünfte wird im Folgejahr bezahlt.',
+  'Jungunternehmer: Krankenversicherung in den ersten beiden Jahren auf Basis der Mindestbeitragsgrundlage.']],
+ ['Finanzierung',[
+  'Kreditzinsen werden monatlich auf den offenen Betrag gerechnet (genauer als ein Jahresmittelwert).',
+  'Tilgung linear, als Annuität (gleichbleibende Rate) oder manuell; tilgungsfreie Monate sind möglich, Zinsen fallen dann trotzdem an.',
+  'Guthabenzinsen und Zinsen auf einen negativen Kontostand (Finanzunterdeckung) werden monatlich mit den Sätzen aus den Parametern berechnet.']],
+ ['Steuern',[
+  'Einkommensteuer nur bei Einnahmen-/Ausgabenrechnung: reine Tarifberechnung (Tarif editierbar) auf den Gewinn nach Investitions- und Gewinnfreibetrag, aufgeteilt auf die Gesellschafter*innen; keine Absetzbeträge, keine anderen Einkünfte. Bezahlung quartalsweise im laufenden Jahr.',
+  'Bilanzierende Einzelunternehmen und Personengesellschaften: Die Einkommensteuer wird privat bezahlt und nicht berechnet – bitte über Privatentnahmen berücksichtigen.',
+  'Kapitalgesellschaften: Körperschaftsteuer 23 %, Mindestkörperschaftsteuer 500 € pro Jahr als Vorauszahlung, Nachzahlung im Oktober des Folgejahres; ausgewiesen als Steuerrückstellung.',
+  'Verluste werden vollständig mit späteren Gewinnen verrechnet (keine 75-%-Grenze).',
+  'Kleinunternehmer: keine Umsatzsteuer; die nicht abziehbare Vorsteuer wird pauschal als Aufwand gerechnet.']],
+ ['Bestehende Unternehmen (Vorjahr)',[
+  'Eröffnungsbilanz unter Parameter: Forderungen und Verbindlichkeiten aus dem Vorjahr werden nach 0–90 Tagen bezahlt; Lagerbestände sind der Ausgangsstand; das Eigenkapital zu Beginn ergibt sich als Differenz.',
+  'Bestehende Kredite über „Stand Vorjahr“, bestehende Anlagen über ein Anschaffungsdatum vor Planbeginn.']],
+ ['Nicht abgebildet',[
+  'Sonstige Forderungen und Verbindlichkeiten während der Planung, Rechnungsabgrenzungen, sonstige Rückstellungen, getrennte Kapital- und Gewinnrücklagen, Abschreibungen oder Wertberichtigungen auf Grundstücke, Beteiligungen und Wertpapiere (diese bleiben zum Anschaffungswert stehen).',
+  'Kapitalertragsteuer auf Ausschüttungen, Absetzbeträge, Familienbonus, andere Einkünfte, Dienstgeberabgabe, Saisonalität innerhalb der Jahre 2–4 (außer Lager).']]];
+  return S_.map(([t,L])=>`<h3>${t}</h3><ul class="ann">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
+V.annahmen=()=>`<h2>Annahmen und Vereinfachungen</h2><p class="hint">So rechnet PlanX. Die Berechnung ist bewusst vereinfacht und ersetzt keine Steuer- oder Rechtsberatung. Die Punkte gelten für alle Planungen; Deine eigenen Eingaben findest Du im Bericht auf der Seite „Planungsannahmen“.</p>${annahmenHTML()}<div class="row"><a class="btn" href="#ergebnis">← Zum Ergebnis</a></div>`;
+
 /* ---------- Rendering ---------- */
-function tab(){const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:'unternehmen'}
+function tab(){const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)||h==='annahmen'?h:'unternehmen'}
 function kpis(){const p=P(),r=calc(p,D());$('#kpis').innerHTML=`<div class="kpi main"><span>Tiefster Kontostand</span><b>${f0(r.minBank)} €<small>${mLab(p,r.minIdx)}${r.minIdx>=12?'':' '+String(calYM(p,r.minIdx).yr).slice(2)}</small></b></div><div class="kpi"><span>Umsatz ${yLab(p,0)}</span><b>${f0(ys(r.R,0))} €</b></div><div class="kpi"><span>Ergebnis ${yLab(p,0)}</span><b class="${ys(r.res,0)<0?'neg':''}">${f0(ys(r.res,0))} €</b></div><div class="kpi"><span>Ergebnis ${yLab(p,3)}</span><b class="${ys(r.res,3)<0?'neg':''}">${f0(ys(r.res,3))} €</b></div><div class="kpi"><span>Max. Finanzbedarf</span><b>${f0(r.bedarf)} €</b></div><div class="kpi"><span>Kontostand Ende ${yLab(p,3)}</span><b class="${r.o.bank[N-1]<0?'neg':''}">${f0(r.o.bank[N-1])} €</b></div>`}
 function head(){const p=P();const sb=$('#saveBtn');if(sb)sb.classList.toggle('due',!!p.dirty);$('#planSel').innerHTML=Object.values(S.plans).map(x=>`<option value="${x.id}"${x.id===S.cur?' selected':''}>${esc(x.co.name||'Ohne Namen')}</option>`).join('');
   $('#scSel').innerHTML=p.sc.map((s,i)=>`<option value="${i}"${i===p.act?' selected':''}>Szenario: ${esc(s.name)}</option>`).join('');
@@ -702,7 +755,7 @@ function head(){const p=P();const sb=$('#saveBtn');if(sb)sb.classList.toggle('du
 function keyOf(el){if(!el||!el.dataset)return null;const d=el.dataset;return d.g?'g'+d.g+d.c:d.x?'x'+d.x+d.f+(el.type==='radio'?el.value:''):d.tf?'t'+d.tf+d.f:d.sc?'s'+d.sc:el.id?'#'+el.id:null}
 function pager(){const t=tab(),i=TABS.findIndex(x=>x[0]===t),pv=TABS[i-1],nx=TABS[i+1];
   return `<div class="pager no-print" role="navigation" aria-label="Abschnitte">${pv?`<a class="btn" href="#${pv[0]}" rel="prev"><span aria-hidden="true">←</span> Zurück<small>${pv[1]}</small></a>`:'<span></span>'}<span class="pos">${i+1} / ${TABS.length}</span>${nx?`<a class="btn pri" href="#${nx[0]}" rel="next">Weiter<small>${nx[1]}</small> <span aria-hidden="true">→</span></a>`:'<span></span>'}</div>`}
-function render(){const ae=document.activeElement,k=keyOf(ae),selA=ae&&ae.tagName==='INPUT';head();kpis();$('#main').innerHTML=V[tab()]()+pager();
+function render(){const ae=document.activeElement,k=keyOf(ae),selA=ae&&ae.tagName==='INPUT';head();kpis();$('#main').innerHTML=V[tab()]()+(tab()==='annahmen'?'':pager());
   document.querySelectorAll('#main textarea.ag').forEach(t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'});
   if(k){const el=[...document.querySelectorAll('#main input,#main select,#main textarea')].find(e=>keyOf(e)===k);if(el){el.focus();if(selA&&el.select&&el.type!=='radio'&&el.type!=='checkbox')el.select()}}}
 let rt=0;const later=()=>{clearTimeout(rt);rt=setTimeout(render,0)};
@@ -856,7 +909,7 @@ function aiVals(p,v,kind,ctx,warn){const S=S0();if(v==null||v==='')return S;cons
 function aiOut(p,S,kind){if(!S||S.every(x=>!x))return undefined;const sy=p.meta.sy,o={},m=S.slice(0,12),uni=m.every(x=>Math.abs(x-m[0])<.005);
   if(kind==='sum'){if(uni)o[sy]=r2(sum(m));else m.forEach((x,i)=>{if(x)o[ym(p,i)]=r2(x)});for(let y=1;y<4;y++)if(S[11+y])o[sy+y]=r2(S[11+y]);return o}
   if(uni)o[sy]=r2(m[0]);else m.forEach((x,i)=>o[ym(p,i)]=r2(x));for(let y=1;y<4;y++)o[sy+y]=r2(S[11+y]);return o}
-/* ---------- Dateiformat planx_format 2 (sprechend, vollständig) ---------- */
+/* ---------- Dateiformat .planx (JSON, sprechend, vollständig; planx_format 1) ---------- */
 const yObj=(p,a)=>Object.fromEntries(a.map((x,i)=>[p.meta.sy+i,x]));
 function scOut(p,s){const d=s.d,m=p.meta;
   return{name:s.name,
@@ -873,7 +926,7 @@ function scOut(p,s){const d=s.d,m=p.meta;
     foerderungen:d.fin.zusch.map(z=>({name:z.name,betrag:aiOut(p,z.w,'sum')}))},
   warenlager_handelswaren:aiOut(p,d.lagerHW,'rate'),lager_fertigprodukte:aiOut(p,d.lagerFE,'rate'),
   notizen:Object.keys(d.notes).length?d.notes:undefined}}
-function toFile(p){const m=p.meta,c=p.co;return JSON.parse(JSON.stringify({planx_format:2,
+function toFile(p){const m=p.meta,c=p.co;return JSON.parse(JSON.stringify({planx_format:1,
   unternehmen:{name:c.name,ort:c.ort,ersteller:c.ersteller,kundenproblem:c.pitch.problem,geschaeftsidee:c.pitch.idee,wettbewerb:c.pitch.wettbewerb,team:c.pitch.team,finanzen:c.pitch.finanzen},
   parameter:{start:m.sy+'-'+String(m.sm).padStart(2,'0'),rechtsform:AI_RF[m.rf],gewinnermittlung:isBIL(p)?'Bilanz':'EAR',gesellschafter:m.gs,
     zahlungsziel_kunden_tage:m.zzK,anzahlung_prozent:m.anzP,anzahlung_tage:m.anzT,dubiosen_prozent:m.dub,zahlungsziel_lieferanten_tage:m.zzL,materiallager_tage:m.lagerT,
@@ -916,7 +969,7 @@ function scIn(p,x,warn){const d=emptyData(),m=p.meta,V=(v,k,c)=>aiVals(p,v,k,c,w
   if(x.notizen&&typeof x.notizen==='object')for(const [k,v] of Object.entries(x.notizen))d.notes[k]=String(v).slice(0,500);
   return d}
 function fromFile(o){const warn=[],p=newPlan(),m=p.meta;if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('Kein JSON-Objekt gefunden.');
-  if(o.planx_format!=null&&![1,2].includes(+o.planx_format))warn.push(`planx_format ${o.planx_format} unbekannt – als Format 2 gelesen.`);
+  if(o.planx_format!=null&&+o.planx_format!==1)warn.push(`planx_format ${o.planx_format} unbekannt – als Format 1 gelesen.`);
   const KNOWN=['planx_format','unternehmen','parameter','aktives_szenario','szenarien','umsatz','sonstige_einnahmen','investitionen','personal','aufwaende','finanzierung','notizen'];Object.keys(o).forEach(k=>{if(!KNOWN.includes(k))warn.push(`Abschnitt „${k}“ unbekannt – ignoriert.`)});
   const pa=o.parameter||{},st=parseYM(pa.start);if(st){m.sy=st.yr;m.sm=Math.min(12,Math.max(1,st.mo))}else warn.push('parameter.start fehlt oder ungültig – nächstes Jahr, Jänner angenommen.');
   if(pa.rechtsform!=null){const r=pick(AI_RF,pa.rechtsform);if(r)m.rf=r;else if(/person|og|kg|einzel/i.test(pa.rechtsform))m.rf='EU';else warn.push(`Rechtsform „${pa.rechtsform}“ unbekannt – Einzelunternehmen angenommen.`)}
@@ -943,7 +996,7 @@ function aiTemplate(p){const ex=toFile(p);return `Du hilfst mir, eine Finanzplan
 
 AUFGABE: Erstelle bzw. ändere die Planung nach meinen Angaben unten. Antworte AUSSCHLIESSLICH mit einem einzigen JSON-Codeblock im unten beschriebenen Format – vollständig, nicht nur die Änderungen. Erfinde keine Zahlen, die sich nicht plausibel aus meinen Angaben ableiten lassen; schreibe offene Annahmen kurz in „notizen“ des Szenarios.
 
-FORMAT (planx_format 2):
+FORMAT (planx_format 1):
 - Alle Beträge in Euro, netto (ohne Umsatzsteuer). Zahlen ohne Tausenderpunkt, Dezimalpunkt (z. B. 3.6).
 - Planungszeitraum: 4 Planjahre ab "parameter.start" (JJJJ-MM). Ein Jahr wird mit dem Kalenderjahr seines Beginns bezeichnet.
 - "Werte" sind entweder eine Zahl (gilt für alle 4 Jahre) oder ein Objekt mit Jahresschlüsseln "JJJJ" und optional Monatsschlüsseln "JJJJ-MM" (nur im 1. Planjahr), z. B. {"2027": 12000, "2028": 14000}.
@@ -1046,7 +1099,7 @@ function act(a,el){const p=P(),d=D(),ds=el.dataset;
   case 'print':$('#rep').innerHTML=report(p);try{window.print()}catch(e){msg('Drucken wird hier nicht unterstützt.')}return;
   case 'html':saveAs(fname(p)+'_Planrechnung.html',reportHTML(),'text/html','HTML-Bericht','.html').then(n=>{if(n)msg('Gespeichert: '+n)});return;
   case 'json':{const x=ds.id?S.plans[ds.id]:p;
-    saveAs(fname(x)+'.planx.json',JSON.stringify(toFile(x),null,1),'application/json','PlanX-Planung','.json').then(n=>{if(!n){msg('Speichern abgebrochen.');return}x.dirty=false;save();msg('Gesichert: '+n+(HAS_PICKER?'':' (Download-Ordner laut Safari-Einstellung)'));render()});return}
+    saveAs(fname(x)+'.planx',JSON.stringify(toFile(x),null,1),'application/json','PlanX-Planung','.planx').then(n=>{if(!n){msg('Speichern abgebrochen.');return}x.dirty=false;save();msg('Gesichert: '+n+(HAS_PICKER?'':' (Download-Ordner laut Safari-Einstellung)'));render()});return}
   case 'import':$('#fileIn').click();return;
   case 'p4y':importDlg();return;
   case 'ai':aiDlg();return;
@@ -1085,6 +1138,8 @@ $('#main').addEventListener('paste',e=>{const el=e.target;if(!el.dataset||!el.da
   for(const cells of lines){if(!tr)break;const row=[...tr.querySelectorAll('input[data-g]')].filter(vis);cells.forEach((c,j)=>{const inp=row[start+j];if(inp&&c.trim()!==''){inp.value=c.trim();gSet(inp);n++}});
     do{tr=tr.nextElementSibling}while(tr&&!tr.querySelector('input[data-g]'))}
   save();render();msg(n+' Werte eingefügt.')});
+/* Mehrere Tabs: Änderungen aus anderen Tabs übernehmen, damit nichts überschrieben wird */
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.plans)return;const cur=S&&S.cur;S=n;if(cur&&S.plans[cur])S.cur=cur;else if(!S.plans[S.cur])S.cur=Object.keys(S.plans)[0];render();const s=$('#saved');if(s){s.textContent='↻ aus anderem Tab';s.title='Änderungen aus einem anderen Tab übernommen'}}catch(x){}});
 /* Online-Version: Hinweis auf die Datei-Version (einmal ausblendbar) */
 if(/^https?:$/.test(location.protocol)){document.querySelectorAll('.web-only').forEach(e=>e.hidden=false);let off=false;try{off=localStorage.getItem('planx.dlHint')==='off'}catch(e){}
   const bar=$('#dlBar');if(bar&&!off)bar.hidden=false;$('#dlX').addEventListener('click',()=>{bar.hidden=true;try{localStorage.setItem('planx.dlHint','off')}catch(e){}})}

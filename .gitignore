@@ -6,6 +6,6 @@
 .idea/
 *.swp
 # Eigene Planungsdaten nicht versehentlich veröffentlichen
-*.planx.json
+*.planx
 *_Planrechnung.html
 *_Ergebnis.csv
