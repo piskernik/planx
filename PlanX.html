@@ -28,6 +28,14 @@ button,select,input,textarea{font:inherit;color:inherit}
 .dlbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px max(3vw,14px);background:light-dark(#fff8d6,#2a2610);border-bottom:1px solid var(--ln);font-size:14px}.dlbar[hidden]{display:none}.dlbar span{flex:1 1 320px}.dlbar a.btn{text-decoration:none;white-space:nowrap}
 .foot p+p{margin-top:6px}
 .ann{margin:4px 0 14px;padding-left:20px;line-height:1.5}.ann li{margin:3px 0;max-width:80ch}
+#shareBtn[hidden]{display:none}
+.psum{margin:4px 0 16px;padding:10px 14px;border-radius:10px;background:var(--pn);font-size:14px;line-height:1.5}
+.pcard{margin:0 0 16px}.pcard>h3{margin:0 0 12px}.pcard.xs{padding:0;border:0;background:none}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px 32px;align-items:start}.pg>div{display:grid;gap:14px;align-content:start}
+.pg2{display:grid;grid-template-columns:max-content 1fr;gap:14px 24px}@media(max-width:560px){.pg2{grid-template-columns:1fr}}.pf.wide{grid-column:1/-1}.xb .hint{font-size:13px}.xb .form input,.xb .form select{max-width:240px}
+.pf{display:grid;gap:6px;align-content:start}.pf>span{font-size:13px;font-weight:600;color:var(--sl)}.pf>small{margin:0}.pf input:not([type=radio]):not([type=checkbox]){max-width:200px}
+.seg.sm label{padding:6px 11px;font-size:14px}.ckl{display:grid;gap:6px}.pt0{font-size:14px;line-height:1.45}
+.xd{border:1px solid var(--ln);border-radius:10px;margin:0 0 10px;background:var(--bg)}.xd>summary{cursor:pointer;padding:11px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;list-style:none}.xd>summary::-webkit-details-marker{display:none}.xd>summary::before{content:'▸';color:var(--sl)}.xd[open]>summary::before{content:'▾'}.xd>summary .hint{margin:0;font-size:13px}.xb{padding:0 14px 12px}
 </style>
 </head>
 <body>
@@ -49,7 +57,7 @@ nav a.on{color:var(--ink);border-color:var(--y)}
   <div class="ctl">
     <select id="planSel" aria-label="Planung wählen"></select>
     <select id="scSel" aria-label="Szenario wählen"></select>
-    <button class="btn" id="saveBtn" data-a="json" title="Aktuelle Planung als JSON-Datei sichern – fragt nach dem Speicherort">⤓ Speichern</button>
+    <button class="btn" id="saveBtn" data-a="json">⤓ Speichern</button><button class="btn ic" id="shareBtn" data-a="share" hidden title="Teilen – z. B. In Dateien sichern, iCloud Drive, AirDrop, Mail" aria-label="Teilen">⤴</button>
     <button class="btn" data-a="ai" title="Planung mit einem KI-Assistenten erstellen oder überarbeiten">✦ KI</button>
     <button class="btn ic" data-a="undo" title="Rückgängig (⌘Z) · Wiederholen (⌘⇧Z)" aria-label="Rückgängig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button class="btn ic" id="themeBtn" data-a="theme" title="Darstellung umschalten: Automatisch → Hell → Dunkel"></button>
@@ -67,7 +75,7 @@ nav a.on{color:var(--ink);border-color:var(--y)}
 .kpi b small{font-size:12px;font-weight:600;margin-inline-start:6px;opacity:.75}
 .kpi span{font-size:12px;color:var(--sl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(n+3){display:none}}
-.btn.ic{min-width:40px;padding:0;display:inline-grid;place-items:center}@media(max-width:700px){.brand small{display:none}}#saveBtn.due{background:var(--y);color:var(--yi);border-color:var(--yi)}
+.btn.ic{min-width:40px;padding:0;display:inline-grid;place-items:center}@media(max-width:700px){.brand small{display:none}}#saveBtn.due{background:var(--y);color:var(--yi);border-color:var(--yi)}#saveBtn{max-width:min(34vw,320px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#saveBtn.lnk{border-color:var(--pos);color:var(--pos)}
 #saved{font-size:12.5px;color:var(--sl);min-width:3.5em}#saved.err{color:var(--neg)}
 .kpi.main{background:var(--y);color:var(--yi)}.kpi.main span{color:#3d3a2a}
 .neg{color:var(--neg)}.pos{color:var(--pos)}
@@ -213,7 +221,7 @@ const SV=p=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const TH=[['auto','Automatisch (System)',SV('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>')],['light','Hell',SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')],['dark','Dunkel',SV('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')]];
 function getTheme(){try{return localStorage.getItem('plan4me.theme')||'auto'}catch(e){return 'auto'}}
 function applyTheme(t){const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);const b=$('#themeBtn');if(b){const x=TH.find(x=>x[0]===t)||TH[0];b.innerHTML=x[2];b.title='Darstellung: '+x[1]+' – klicken zum Umschalten';b.setAttribute('aria-label','Darstellung: '+x[1])}}
-function save(){const s=$('#saved');try{localStorage.setItem(KEY,JSON.stringify(S));saveFail=false;try{autoVersion()}catch(e){}if(s){s.className='';s.textContent='✓ '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});s.title='Lokal im Browser gespeichert'+(P()&&P().dirty?' – JSON-Sicherung ausstehend':'')}const sb=$('#saveBtn');if(sb){const dt=!!(P()&&P().dirty);sb.classList.toggle('due',dt);sb.title=(dt?'Ungesicherte Änderungen – ':'')+'Aktuelle Planung als JSON-Datei sichern'+(HAS_PICKER?' – fragt nach dem Speicherort':'')}}catch(e){saveFail=true;if(s){s.className='err';s.textContent='Speichern fehlgeschlagen'}}}
+function save(){const s=$('#saved');try{localStorage.setItem(KEY,JSON.stringify(S));saveFail=false;try{autoVersion()}catch(e){}try{linkSchedule()}catch(e){}if(s){s.className='';s.textContent='✓ '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});s.title='Lokal im Browser gespeichert'+(P()&&P().dirty?' – JSON-Sicherung ausstehend':'')}saveBtnUI()}catch(e){saveFail=true;if(s){s.className='err';s.textContent='Speichern fehlgeschlagen'}}}
 let saveFail=false;
 function snap(){redo.length=0;undo.push(JSON.stringify(S));if(undo.length>60)undo.shift();if(S.plans[S.cur])S.plans[S.cur].dirty=true}
 const P=()=>S.plans[S.cur],D=()=>P().sc[P().act].d;
@@ -386,38 +394,63 @@ const moOpts=v=>MONL.map((x,i)=>[i+1,x]);const yrOpts=(p,from=2015)=>{const o=[]
 
 /* ---------- Seiten ---------- */
 const V={};
-V.planungen=()=>{const list=Object.values(S.plans);return `<h2>Planungen</h2><p class="hint">Alle Planungen liegen nur in diesem Browser. Sichere sie regelmäßig als JSON-Datei; diese lässt sich später wieder laden oder an andere weitergeben.</p>
-  <div class="box scroll"><table class="t"><thead><tr><th>Planung</th><th>Rechtsform</th><th>Beginn</th><th>Angelegt / Sicherung</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td>${x.id===S.cur?'<b>':''}${esc(x.co.name||'Ohne Namen')}${x.id===S.cur?'</b>':''}</td><td class="l">${esc(RF[x.meta.rf])}</td><td class="l">${MONL[x.meta.sm-1]} ${x.meta.sy}</td><td class="l">${esc(x.created||'')}${x.dirty?' <span class="tag" style="color:var(--neg)">nicht gesichert</span>':' <span class="tag">gesichert</span>'}</td><td class="l">${x.id===S.cur?'<b>geöffnet</b>':`<button class="btn sm" data-a="open" data-id="${x.id}">Öffnen</button>`} <button class="btn sm" data-a="dupPlan" data-id="${x.id}">Kopieren</button> <button class="btn sm" data-a="json" data-id="${x.id}">JSON speichern</button> <button class="btn sm del" data-a="delPlan" data-id="${x.id}">Löschen</button></td></tr>`).join('')}</tbody></table></div>
-  <div class="row"><button class="btn pri" data-a="newPlan">Neue Planung erstellen</button><button class="btn" data-a="import">Planung aus JSON laden</button><button class="btn" data-a="p4y">Plan4You-Export importieren</button><button class="btn" data-a="sample">Beispielplanung laden</button><span id="msg" class="hint" style="margin:0"></span></div>
+V.planungen=()=>{const list=Object.values(S.plans);return `<h2>Planungen</h2><p class="hint">Alle Planungen liegen nur in diesem Browser. Verknüpfe sie mit einer Datei (Chrome/Edge: automatisches Speichern) oder sichere sie als Datei; diese lässt sich später wieder laden oder an andere weitergeben.</p>
+  <div class="box scroll"><table class="t"><thead><tr><th>Planung</th><th>Rechtsform</th><th>Beginn</th><th>Angelegt / Sicherung</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td>${x.id===S.cur?'<b>':''}${esc(x.co.name||'Ohne Namen')}${x.id===S.cur?'</b>':''}</td><td class="l">${esc(RF[x.meta.rf])}</td><td class="l">${MONL[x.meta.sm-1]} ${x.meta.sy}</td><td class="l">${esc(x.created||'')}${x.dirty?' <span class="tag" style="color:var(--neg)">nicht gesichert</span>':' <span class="tag">gesichert</span>'}</td><td class="l">${x.id===S.cur?'<b>geöffnet</b>':`<button class="btn sm" data-a="open" data-id="${x.id}">Öffnen</button>`} <button class="btn sm" data-a="dupPlan" data-id="${x.id}">Kopieren</button> <button class="btn sm" data-a="json" data-id="${x.id}">Speichern</button> <button class="btn sm del" data-a="delPlan" data-id="${x.id}">Löschen</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button class="btn pri" data-a="newPlan">Neue Planung erstellen</button><button class="btn" data-a="import">Planung aus Datei laden</button><button class="btn" data-a="p4y">Plan4You-Export importieren</button><button class="btn" data-a="sample">Beispielplanung laden</button><span id="msg" class="hint" style="margin:0"></span></div>
+  ${saveBox()}
   ${versionsBox()}
-  <p class="hint">Alle Eingaben werden sofort im Browser gespeichert. Beim Schließen warnt PlanX, solange eine Planung seit der letzten JSON-Sicherung geändert wurde.</p>${HAS_PICKER?'':'<p class="hint"><b>Safari:</b> Damit beim Speichern nach dem Ort gefragt wird, unter <b>Safari → Einstellungen → Allgemein → Speicherort für Downloads</b> „Bei jedem Download fragen“ wählen.</p>'}`};
+  <p class="hint">Alle Eingaben werden sofort im Browser gespeichert. Beim Schließen warnt PlanX, solange eine Planung noch nicht in einer Datei gesichert ist.</p>${HAS_PICKER?'':'<p class="hint"><b>Safari:</b> Damit beim Speichern nach dem Ort gefragt wird, unter <b>Safari → Einstellungen → Allgemein → Speicherort für Downloads</b> „Bei jedem Download fragen“ wählen.</p>'}`};
 
-V.parameter=()=>{const p=P(),m=p.meta,KG=isKG(p),days=[[0,'0 Tage'],[30,'30 Tage'],[60,'60 Tage'],[90,'90 Tage']];
-  const yrRow=(l,id,h)=>`<tr><td>${l}${h?`<br><small class="hint">${h}</small>`:''}</td>${[0,1,2,3].map(y=>`<td><input inputmode="decimal" data-g="m:${id}" data-c="${y}" data-k="y4" class="s" placeholder="0" value="${esc(fin(m[id][y]))}"></td>`).join('')}</tr>`;
+const OPEN=new Set();
+const segR=(x,f,opts,v,t='n',lab='')=>`<div class="seg sm" role="radiogroup"${lab?` aria-label="${esc(lab)}"`:''}>${opts.map(([k,l])=>`<label><input type="radio" name="${x}${f}" data-x="${x}" data-f="${f}" data-t="${t}" value="${esc(k)}"${String(k)===String(v)?' checked':''}> ${l}</label>`).join('')}</div>`;
+const segA=(a,opts,v,lab)=>`<div class="seg sm" role="radiogroup" aria-label="${esc(lab)}">${opts.map(([k,l])=>`<label><input type="radio" name="${a}" data-a="${a}" data-v="${k}"${k===v?' checked':''}> ${l}</label>`).join('')}</div>`;
+const xd=(id,title,info,body)=>`<details class="xd" data-open="${id}"${OPEN.has(id)?' open':''}><summary><b>${title}</b><span class="hint">${info}</span></summary><div class="xb">${body}</div></details>`;
+const kMode=m=>+m.anzP>0&&+m.anzT>0?'anz':+m.zzK>0?'ziel':'sofort';
+const uMode=m=>m.ku?'ku':m.ustLiq?'liq':'netto';
+function parSummary(p){const NF1={format:v=>(+v).toLocaleString('de-AT',{maximumFractionDigits:2})},m=p.meta,km=kMode(m),um=uMode(m);return [RF[m.rf].split(',')[0],isBIL(p)?'Bilanzierung':'E/A-Rechnung',
+  km==='sofort'?'Kunden zahlen bei Lieferung':km==='ziel'?`Kunden zahlen nach ${m.zzK} Tagen`:`${NF1.format(m.anzP)} % Anzahlung ${m.anzT} Tage vorher`,
+  `Lieferanten ${+m.zzL?m.zzL+' Tage':'sofort'}`,um==='ku'?'Kleinunternehmer':um==='liq'?'USt in der Liquidität':'ohne USt',
+  isKG(p)?`KöSt ${NF1.format(m.koest)} %`:(m.svAuto?`SVS automatisch${m.jung?' (Jungunternehmer)':''}`:'SVS manuell')].join(' · ')}
+V.parameter=()=>{const p=P(),m=p.meta,KG=isKG(p),BIL=isBIL(p),D3=[[30,'30 Tage'],[60,'60 Tage'],[90,'90 Tage']],D4=[[0,'sofort'],...D3],km=kMode(m),um=uMode(m);
+  const yrRow=(l,id,h)=>`<tr><td>${l}${h?`<br><small class="hint">${h}</small>`:''}</td>${[0,1,2,3].map(y=>`<td><input inputmode="decimal" data-g="m:${id}" data-c="${y}" data-k="y4" class="s" placeholder="0" value="${esc(fin(m[id][y]))}" aria-label="${esc(l)} ${yLab(p,y)}"></td>`).join('')}</tr>`;
+  const F=(l,inner,h,w)=>`<label class="pf${w?' wide':''}"><span>${l}</span>${inner}${h?`<small class="hint">${h}</small>`:''}</label>`;
+  const vj=m.vj,vjUsed=[vj.ford,vj.verb,vj.rhb,vj.hw,vj.fe,vj.sonstVerb].some(v=>+v),vjInfo=vjUsed?[+vj.ford&&`Forderungen ${f0(vj.ford)} €`,+vj.verb&&`Verbindlichkeiten ${f0(vj.verb)} €`,BIL&&(+vj.rhb+ +vj.hw+ +vj.fe)&&`Lager ${f0(+vj.rhb+ +vj.hw+ +vj.fe)} €`].filter(Boolean).join(' · '):'nicht verwendet – nur bei bestehendem Unternehmen';
   return `<h2>Parameter / Planungseinstellungen</h2><p class="hint">Diese Einstellungen gelten für alle Szenarien der Planung.</p>
-  <div class="grid2"><div>
-  <h3>Rechtsform</h3><div class="seg">${Object.entries(RF).map(([k,l])=>`<label><input type="radio" name="rf" data-x="m:" data-f="rf" data-t="s" value="${k}"${m.rf===k?' checked':''}> ${l}</label>`).join('')}</div>
-  <h3>Gewinnermittlung</h3><div class="seg"><label><input type="radio" name="ge" data-x="m:" data-f="ge" data-t="s" value="BIL"${isBIL(p)?' checked':''}> Bilanzierung</label>${KG?'':`<label><input type="radio" name="ge" data-x="m:" data-f="ge" data-t="s" value="EAR"${!isBIL(p)?' checked':''}> Einnahmen-/Ausgabenrechnung</label>`}</div>
-  ${isBIL(p)?`<h3>Lager (nur für Bilanzierung)</h3><div class="form"><label>Materiallager in Tagen${sel('m:','lagerT',days,m.lagerT,'n')}</label></div>`:''}
-  <h3>Kundinnen und Kunden</h3><div class="form"><label>Zahlungsziele in Tagen${sel('m:','zzK',days,m.zzK,'n')}</label><label>Anzahlungen in % des Umsatzes${fld('m:','anzP',m.anzP,'n')}</label><label>… wie viele Tage vor Lieferung${sel('m:','anzT',days,m.anzT,'n')}</label><label>Dubiosenrisiko in % des Umsatzes${fld('m:','dub',m.dub,'n')}</label></div>
-  <p class="hint">Es können entweder Zahlungsziele oder Anzahlungen geplant werden; Anzahlungen wirken nur, wenn Tage vor Lieferung gewählt sind.</p>
-  <h3>Lieferantinnen und Lieferanten</h3><div class="form"><label>Zahlungsziele in Tagen${sel('m:','zzL',days,m.zzL,'n')}</label></div>
-  <h3>Umsatzsteuer</h3><div style="display:grid;gap:8px;margin-bottom:10px">${chk('m:','ku',m.ku,'Kleinunternehmer (unecht steuerbefreit, Vorsteuer nicht abziehbar)')}${m.ku?'':chk('m:','ustLiq',m.ustLiq,'Umsatzsteuer in der Liquidität berücksichtigen')}</div>
-  ${!m.ku&&m.ustLiq?`<div class="form"><label>Vorsteuer auf Ausgaben %${fld('m:','vstSatz',m.vstSatz,'n')}</label><label>Zahlung ans Finanzamt${sel('m:','ustOff',[[1,'im Folgemonat'],[2,'im 2. Folgemonat'],[3,'nach 3 Monaten (vierteljährlich)']],m.ustOff,'n')}</label></div><p class="hint">Umsätze mit dem Satz je Produkt; Vorsteuer pauschal auf Material, Waren, Fremdleistungen, Aufwände und Investitionen. Ergebnis und Steuern bleiben netto.</p>`:m.ku?'<p class="hint">Kleinunternehmer: Umsatzgrenze 55.000 € brutto pro Jahr; Vorsteuer wird als Aufwand gerechnet (Satz unten bei aktivierter USt-Liquidität bzw. 20 %).</p><div class="form"><label>Vorsteuer auf Ausgaben %'+fld('m:','vstSatz',m.vstSatz,'n')+'</label></div>':''}
-  <details class="card" style="margin-top:12px"><summary><b>Eröffnungsbilanz / Werte aus dem Vorjahr</b> <span class="hint">nur bei bestehendem Unternehmen</span></summary><div class="form" style="margin-top:8px">
-   <label>Forderungen L+L €${fld('vj:','ford',m.vj.ford,'n')}</label><label>… eingehend nach Tagen${sel('vj:','fordT',days,m.vj.fordT,'n')}</label>
-   <label>Verbindlichkeiten L+L €${fld('vj:','verb',m.vj.verb,'n')}</label><label>… zu zahlen nach Tagen${sel('vj:','verbT',days,m.vj.verbT,'n')}</label>
-   ${isBIL(p)?`<label>Roh-, Hilfs-, Betriebsstoffe €${fld('vj:','rhb',m.vj.rhb,'n')}</label><label>Handelswaren €${fld('vj:','hw',m.vj.hw,'n')}</label><label>Halb- und Fertigprodukte €${fld('vj:','fe',m.vj.fe,'n')}</label><label>Sonstige Verbindlichkeiten €${fld('vj:','sonstVerb',m.vj.sonstVerb,'n')}</label>`:''}
-  </div><p class="hint">Bankguthaben siehe Finanzierung unten; bestehende Kredite mit „Stand Vorjahr“ beim Kredit, Anlagen über ein Anschaffungsdatum vor Planbeginn.${isBIL(p)?' Das Eigenkapital zu Beginn ergibt sich als Differenz.':' Bei der Einnahmen-/Ausgabenrechnung sind eingehende Forderungen Einnahmen, bezahlte Verbindlichkeiten Ausgaben.'}</p></details>
+  <p class="psum">${esc(parSummary(p))}</p>
+  <section class="card pcard"><h3>Unternehmen</h3><div class="pg">
+    ${F('Rechtsform',segR('m:','rf',Object.entries(RF).map(([k,l])=>[k,l]),m.rf,'s','Rechtsform'),'',1)}
+    ${F('Gewinnermittlung',segR('m:','ge',KG?[['BIL','Bilanzierung']]:[['EAR','Einnahmen-/Ausgabenrechnung'],['BIL','Bilanzierung']],BIL?'BIL':'EAR','s','Gewinnermittlung'),KG?'Kapitalgesellschaften bilanzieren immer.':'')}
+    ${KG?'':F('Anzahl Gesellschafter*innen',fld('m:','gs',m.gs,'n','s'),'Der Gewinn wird für die Einkommensteuer gleichmäßig aufgeteilt.')}
+  </div></section>
+  <section class="card pcard"><h3>Zahlungen</h3><div class="pg"><div>
+    ${F('Kundinnen und Kunden zahlen',segA('kmode',[['sofort','bei Lieferung'],['ziel','mit Zahlungsziel'],['anz','mit Anzahlung']],km,'Zahlung der Kunden'))}
+    ${km==='ziel'?F('Zahlungsziel',segR('m:','zzK',D3,m.zzK,'n','Zahlungsziel Kunden')):''}
+    ${km==='anz'?`<div class="pg2">${F('Anzahlung in % des Umsatzes',fld('m:','anzP',m.anzP,'n','s'))}${F('Tage vor der Lieferung',segR('m:','anzT',D3,m.anzT,'n','Tage vor Lieferung'))}</div>`:''}
+    ${F('Dubiosenrisiko in % des Umsatzes',fld('m:','dub',m.dub,'n','s'),'Anteil der Umsätze, die nie bezahlt werden.')}
   </div><div>
-  <h3>Personal</h3><div class="box scroll"><table class="t pt"><thead><tr><th></th>${[0,1,2,3].map(y=>`<th>${yLab(p,y)}</th>`).join('')}</tr></thead><tbody>${yrRow('Lohnnebenkostenfaktor (echte Dienstnehmer*innen)','lnk','Personalaufwand = Brutto × 12 × Faktor')}</tbody></table></div>
-  ${KG?'':`<h3>Sozialversicherung (SVS)</h3><div class="form">${chk('m:','svAuto',m.svAuto,'SVS-Beiträge automatisch berechnen')}${chk('m:','jung',m.jung,'Berechnung mit Begünstigung für Jungunternehmer')}</div>
-  <details><summary class="hint" style="cursor:pointer">Beitragswerte (2026, editierbar)</summary><div class="form" style="margin-top:8px"><label>Mindestbeitragsgrundlage €/Monat${fld('sv:','mbg',m.sv.mbg,'n')}</label><label>Höchstbeitragsgrundlage €/Monat${fld('sv:','hbg',m.sv.hbg,'n')}</label><label>Pensionsversicherung %${fld('sv:','pv',m.sv.pv,'n')}</label><label>Krankenversicherung %${fld('sv:','kv',m.sv.kv,'n')}</label><label>Selbständigenvorsorge %${fld('sv:','sv',m.sv.sv,'n')}</label><label>Unfallversicherung €/Monat${fld('sv:','uv',m.sv.uv,'n')}</label>${m.jung?'':`<label>Vorläufige Beitragsgrundlage €/Monat (Jahre 1–3)${fld('sv:','vorBG',m.sv.vorBG,'n')}</label>`}<label>Aufwertungszahl (Vorschreibung ab Jahr 4)${fld('sv:','aufw',m.sv.aufw,'n')}</label></div><p class="hint">Vorläufige Beiträge auf Basis ${m.jung?'der Mindestbeitragsgrundlage (Jungunternehmer)':'der angegebenen Beitragsgrundlage'}, ab dem 4. Jahr Einkünfte von vor drei Jahren × Aufwertungszahl; Nachbemessung im Folgejahr.</p></details>`}
-  <h3>Finanzierung</h3><div class="box scroll"><table class="t pt"><thead><tr><th></th>${[0,1,2,3].map(y=>`<th>${yLab(p,y)}</th>`).join('')}</tr></thead><tbody>${yrRow('Basiszinssatz Bankguthaben %','zB')}${yrRow('Basiszinssatz Finanzunterdeckung %','zKK','Zinsen auf negativen Kontostand')}</tbody></table></div>
-  <div class="form"><label>Bankguthaben Anfangsbestand €${fld('m:','bank0',m.bank0,'n')}</label></div>
-  <h3>Steuern</h3><div class="form">${KG?`<label>Körperschaftsteuer %${fld('m:','koest',m.koest,'n')}</label><label>Mindest-KöSt €/Jahr${fld('m:','minKoest',m.minKoest,'n')}</label>`:`<label>Anzahl Gesellschafter*innen (ESt-Aufteilung)${fld('m:','gs',m.gs,'n')}</label>`}</div>
-  ${KG?'':`<details><summary class="hint" style="cursor:pointer">Einkommensteuertarif (Grenzen 2026, editierbar)</summary><div class="box scroll" style="margin-top:8px"><table class="t"><thead><tr><th>Stufe</th><th>bis Einkommen €</th><th>Grenzsteuersatz %</th></tr></thead><tbody>${m.tarif.map((t,i)=>`<tr><td>Stufe ${i+1}</td><td>${t[0]==null?'darüber':`<input inputmode="decimal" data-tf="${i}" data-f="0" value="${fin(t[0])}">`}</td><td><input class="s" inputmode="decimal" data-tf="${i}" data-f="1" value="${fin(t[1])}"></td></tr>`).join('')}</tbody></table></div></details>`}
-  </div></div>${noteBox('parameter')}`};
+    ${F('Lieferantinnen und Lieferanten zahlen wir',segR('m:','zzL',D4,m.zzL,'n','Zahlungsziel Lieferanten'),'Gilt für Material, Waren und Fremdleistungen.')}
+    ${BIL?F('Materiallager',segR('m:','lagerT',[[0,'kein Lager'],...D3],m.lagerT,'n','Materiallager'),'Reichweite des Lagers an Roh-, Hilfs- und Betriebsstoffen.'):''}
+  </div></div></section>
+  <section class="card pcard"><h3>Steuern und Abgaben</h3><div class="pg"><div>
+    ${F('Umsatzsteuer',segA('umode',[['netto','nicht berücksichtigen'],['liq','in der Liquidität'],['ku','Kleinunternehmer']],um,'Umsatzsteuer'),um==='netto'?'Nettoplanung: Ergebnis und Liquidität ohne Umsatzsteuer.':um==='liq'?'Ergebnis netto; USt und Vorsteuer wirken auf den Kontostand. Steuersatz je Produkt unter Umsatz.':'Keine Umsatzsteuer; die Vorsteuer ist nicht abziehbar und wird als Aufwand gerechnet. Grenze 55.000 € brutto pro Jahr.')}
+    ${um!=='netto'?`<div class="pg2">${F('Vorsteuer auf Ausgaben %',fld('m:','vstSatz',m.vstSatz,'n','s'))}${um==='liq'?F('Zahlung ans Finanzamt',segR('m:','ustOff',[[1,'1 Monat'],[2,'2 Monate'],[3,'3 Monate']],m.ustOff,'n','Zahlung ans Finanzamt'),'Monate nach dem Umsatzmonat'):''}</div>`:''}
+  </div><div>
+    ${KG?`<div class="pg2">${F('Körperschaftsteuer %',fld('m:','koest',m.koest,'n','s'))}${F('Mindest-KöSt €/Jahr',fld('m:','minKoest',m.minKoest,'n','s'))}</div>`
+      :`${F('Sozialversicherung (SVS)',`<span class="ckl">${chk('m:','svAuto',m.svAuto,'Beiträge automatisch berechnen')}${m.svAuto?chk('m:','jung',m.jung,'Jungunternehmer-Begünstigung'):''}</span>`,m.svAuto?'':'SVS-Beiträge dann selbst unter Aufwände eintragen.')}
+       ${F('Einkommensteuer',`<span class="pt0">${BIL?'Bei Bilanzierung privat zu zahlen – bitte über Privatentnahmen berücksichtigen.':'Automatisch: reine Tarifberechnung, Vorauszahlung quartalsweise.'}</span>`)}`}
+  </div></div></section>
+  <section class="card pcard"><h3>Werte je Jahr</h3><div class="box scroll"><table class="t pt"><thead><tr><th></th>${[0,1,2,3].map(y=>`<th>${yLab(p,y)}</th>`).join('')}</tr></thead><tbody>
+    ${yrRow('Lohnnebenkostenfaktor','lnk','Personalaufwand = Brutto × 12 × Faktor (echte Dienstnehmer*innen)')}${yrRow('Zinssatz Bankguthaben %','zB')}${yrRow('Zinssatz Finanzunterdeckung %','zKK','Zinsen auf einen negativen Kontostand')}</tbody></table></div>
+    <div class="pg" style="margin-top:12px">${F('Bankguthaben zu Planbeginn €',fld('m:','bank0',m.bank0,'n','s'))}</div></section>
+  <section class="pcard xs"><h3>Erweitert</h3>
+  ${xd('vj','Eröffnungsbilanz / Werte aus dem Vorjahr',vjInfo,`<div class="form">
+   <label>Forderungen L+L €${fld('vj:','ford',vj.ford,'n')}</label><label>… eingehend nach Tagen${sel('vj:','fordT',D4,vj.fordT,'n')}</label>
+   <label>Verbindlichkeiten L+L €${fld('vj:','verb',vj.verb,'n')}</label><label>… zu zahlen nach Tagen${sel('vj:','verbT',D4,vj.verbT,'n')}</label>
+   ${BIL?`<label>Roh-, Hilfs-, Betriebsstoffe €${fld('vj:','rhb',vj.rhb,'n')}</label><label>Handelswaren €${fld('vj:','hw',vj.hw,'n')}</label><label>Halb- und Fertigprodukte €${fld('vj:','fe',vj.fe,'n')}</label><label>Sonstige Verbindlichkeiten €${fld('vj:','sonstVerb',vj.sonstVerb,'n')}</label>`:''}
+  </div><p class="hint">Bankguthaben unter „Werte je Jahr“, bestehende Kredite mit „Stand Vorjahr“ unter Finanzierung, bestehende Anlagen mit einem Anschaffungsdatum vor Planbeginn.${BIL?' Das Eigenkapital zu Beginn ergibt sich als Differenz.':' Eingehende Forderungen sind Einnahmen, bezahlte Verbindlichkeiten Ausgaben.'}</p>`)}
+  ${KG?'':xd('sv','SVS-Beitragswerte',`Mindestbeitragsgrundlage ${NF2.format(m.sv.mbg)} € · PV ${NF1.format(m.sv.pv)} % · KV ${NF1.format(m.sv.kv)} %`,`<div class="form"><label>Mindestbeitragsgrundlage €/Monat${fld('sv:','mbg',m.sv.mbg,'n')}</label><label>Höchstbeitragsgrundlage €/Monat${fld('sv:','hbg',m.sv.hbg,'n')}</label><label>Pensionsversicherung %${fld('sv:','pv',m.sv.pv,'n')}</label><label>Krankenversicherung %${fld('sv:','kv',m.sv.kv,'n')}</label><label>Selbständigenvorsorge %${fld('sv:','sv',m.sv.sv,'n')}</label><label>Unfallversicherung €/Monat${fld('sv:','uv',m.sv.uv,'n')}</label>${m.jung?'':`<label>Vorläufige Beitragsgrundlage €/Monat (Jahre 1–3)${fld('sv:','vorBG',m.sv.vorBG,'n')}</label>`}<label>Aufwertungszahl (Vorschreibung ab Jahr 4)${fld('sv:','aufw',m.sv.aufw,'n')}</label></div><p class="hint">Werte 2026. Vorläufige Beiträge auf Basis ${m.jung?'der Mindestbeitragsgrundlage (Jungunternehmer)':'der angegebenen Beitragsgrundlage'}, ab dem 4. Jahr Einkünfte von vor drei Jahren × Aufwertungszahl; Nachbemessung im Folgejahr.</p>`)}
+  ${KG?'':xd('tarif','Einkommensteuertarif',`${m.tarif.length} Stufen · Spitzensteuersatz ${NF1.format(m.tarif[m.tarif.length-1][1])} %`,`<div class="box scroll"><table class="t"><thead><tr><th>Stufe</th><th>bis Einkommen €</th><th>Grenzsteuersatz %</th></tr></thead><tbody>${m.tarif.map((t,i)=>`<tr><td>Stufe ${i+1}</td><td>${t[0]==null?'darüber':`<input inputmode="decimal" data-tf="${i}" data-f="0" value="${fin(t[0])}" aria-label="Stufe ${i+1} bis Einkommen">`}</td><td><input class="s" inputmode="decimal" data-tf="${i}" data-f="1" value="${fin(t[1])}" aria-label="Stufe ${i+1} Grenzsteuersatz"></td></tr>`).join('')}</tbody></table></div><p class="hint">Grenzen 2026. Ein späterer Tarif kann hier angepasst werden.</p>`)}
+  </section>${noteBox('parameter')}`};
 
 const PITCH=[['problem','Kundenproblem','Worin liegt das Kundenproblem? Was ist der Bedarf?'],['idee','Geschäftsidee','Was ist Deine Geschäftsidee?'],['wettbewerb','Wettbewerb','Wer sind Deine Mitbewerber*innen?'],['team','Team','Wer gehört zum Gründungsteam?'],['finanzen','Finanzen','Wie willst Du Deine Idee finanzieren?']];
 let PITCH_OPEN=null;
@@ -578,7 +611,7 @@ function resultBody(p,r){const BIL=r.BIL;return BIL?`<h3>Liquiditätsplan</h3>${
   :`<h3>Liquiditätsplan</h3>${tbl(p,liqRowsEAR(p,r))}<h3>Ergebnisübersicht</h3>${tbl(p,ergRowsEAR(p,r))}<h3>Zinsen</h3>${tbl(p,zinsRows(p,r))}<h3>Kennzahlen</h3>${kzTable(p,r)}<h3>Deckungsbeitrag und Break-even</h3>${dbTable(p,r,D())}`}
 function tblY2(p,rows){return `<div class="scroll tall"><table class="t"><thead><tr><th></th><th class="vj">Vorjahr</th>${[0,1,2,3].map(y=>`<th>${yLab(p,y)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>r.hd?`<tr class="hd"><td colspan="6">${esc(r.hd)}</td></tr>`:`<tr class="${r.c||''}"><td>${esc(r.l)}</td>${r.v.map((v,i)=>`<td class="${i?'':'vj '}${v<-.5?'neg':''}">${f0(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 V.ergebnis=()=>{const p=P(),r=calc(p,D());const bad=r.BIL&&r.bal.some(b=>Math.abs(b.A.s-b.P.s)>1);
-  return `<div class="ttl"><h2>Ergebnis</h2><div class="row no-print"><button class="btn" data-a="html">HTML erstellen</button><button class="btn pri" data-a="print">PDF erstellen</button><button class="btn" data-a="csv" title="Tabellen als CSV für Excel – Monats- oder Jahreswerte je nach Ansicht">CSV</button><button class="btn" data-a="json">JSON speichern</button><span id="msg" class="hint" style="margin:0"></span></div></div>
+  return `<div class="ttl"><h2>Ergebnis</h2><div class="row no-print"><button class="btn" data-a="html">HTML erstellen</button><button class="btn pri" data-a="print">PDF erstellen</button><button class="btn" data-a="csv" title="Tabellen als CSV für Excel – Monats- oder Jahreswerte je nach Ansicht">CSV</button><button class="btn" data-a="json">Speichern</button><span id="msg" class="hint" style="margin:0"></span></div></div>
   <p class="hint">${r.BIL?'Bilanzierung':'Einnahmen-/Ausgabenrechnung'} · ${esc(RF[p.meta.rf])} · Szenario „${esc(p.sc[p.act].name)}“. ${p.meta.ku?'Kleinunternehmer: Vorsteuer ist nicht abziehbar und als Aufwand enthalten.':p.meta.ustLiq?'Ergebnis netto; Umsatzsteuer und Vorsteuer sind in der Liquidität berücksichtigt.':'Die Planung erfolgt ohne Umsatzsteuer.'} <a href="#annahmen">Annahmen und Vereinfachungen</a> ${r.BIL?'':'Die Einkommensteuer wird als reine Tarifberechnung (ohne Absetzbeträge) quartalsweise im laufenden Jahr ausgewiesen.'}</p>
   <div class="row"><div class="tabs"><button data-a="rt" data-v="tab" class="${RES==='tab'?'on':''}">Tabelle</button><button data-a="rt" data-v="graf" class="${RES==='graf'?'on':''}">Grafik</button></div></div>
   ${checkBox(p,D(),r)}
@@ -749,7 +782,11 @@ V.annahmen=()=>`<h2>Annahmen und Vereinfachungen</h2><p class="hint">So rechnet 
 /* ---------- Rendering ---------- */
 function tab(){const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)||h==='annahmen'?h:'unternehmen'}
 function kpis(){const p=P(),r=calc(p,D());$('#kpis').innerHTML=`<div class="kpi main"><span>Tiefster Kontostand</span><b>${f0(r.minBank)} €<small>${mLab(p,r.minIdx)}${r.minIdx>=12?'':' '+String(calYM(p,r.minIdx).yr).slice(2)}</small></b></div><div class="kpi"><span>Umsatz ${yLab(p,0)}</span><b>${f0(ys(r.R,0))} €</b></div><div class="kpi"><span>Ergebnis ${yLab(p,0)}</span><b class="${ys(r.res,0)<0?'neg':''}">${f0(ys(r.res,0))} €</b></div><div class="kpi"><span>Ergebnis ${yLab(p,3)}</span><b class="${ys(r.res,3)<0?'neg':''}">${f0(ys(r.res,3))} €</b></div><div class="kpi"><span>Max. Finanzbedarf</span><b>${f0(r.bedarf)} €</b></div><div class="kpi"><span>Kontostand Ende ${yLab(p,3)}</span><b class="${r.o.bank[N-1]<0?'neg':''}">${f0(r.o.bank[N-1])} €</b></div>`}
-function head(){const p=P();const sb=$('#saveBtn');if(sb)sb.classList.toggle('due',!!p.dirty);$('#planSel').innerHTML=Object.values(S.plans).map(x=>`<option value="${x.id}"${x.id===S.cur?' selected':''}>${esc(x.co.name||'Ohne Namen')}</option>`).join('');
+function saveBtnUI(){const p=P(),sb=$('#saveBtn');if(!sb||!p)return;const L=(typeof LINK!=='undefined')&&LINK[p.id];
+  if(L){const ok=L.perm==='granted'&&!L.err;sb.innerHTML=linkBadge(p);sb.classList.toggle('due',!ok);sb.classList.toggle('lnk',ok);sb.title=ok?'Wird automatisch in diese Datei gespeichert – Klick: jetzt speichern':'Klicken, um PlanX wieder Zugriff auf die Datei zu geben'}
+  else{const dt=!!p.dirty;sb.textContent='⤓ Speichern';sb.classList.remove('lnk');sb.classList.toggle('due',dt);sb.title=(dt?'Ungesicherte Änderungen – ':'')+(FS_OK?'Mit einer Datei verknüpfen: danach wird jede Änderung automatisch gespeichert':'Aktuelle Planung als Datei herunterladen')}
+  const sh=$('#shareBtn');if(sh)sh.hidden=!CAN_SHARE}
+function head(){const p=P();saveBtnUI();$('#planSel').innerHTML=Object.values(S.plans).map(x=>`<option value="${x.id}"${x.id===S.cur?' selected':''}>${esc(x.co.name||'Ohne Namen')}</option>`).join('');
   $('#scSel').innerHTML=p.sc.map((s,i)=>`<option value="${i}"${i===p.act?' selected':''}>Szenario: ${esc(s.name)}</option>`).join('');
   const t=tab(),st=tabState(p,D(),calc(p,D())),SL={ok:'erfasst',gelb:'Hinweise in der Prüfliste',rot:'kritische Punkte in der Prüfliste'};$('#nav').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${k===t?'on':''}"${k===t?' aria-current="page"':''}>${l}${st[k]?`<i class="st ${st[k]}" title="${SL[st[k]]}" aria-label="${SL[st[k]]}">${st[k]==='ok'?'✓':'●'}</i>`:''}</a>`).join('')}
 function keyOf(el){if(!el||!el.dataset)return null;const d=el.dataset;return d.g?'g'+d.g+d.c:d.x?'x'+d.x+d.f+(el.type==='radio'?el.value:''):d.tf?'t'+d.tf+d.f:d.sc?'s'+d.sc:el.id?'#'+el.id:null}
@@ -783,6 +820,48 @@ async function saveAs(name,text,type,desc,ext){
 function download(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){msg('Download nicht möglich.')}}
 function msg(t){const m=$('#msg');if(m)m.textContent=t}
 const fname=p=>(p.co.name||'Planung').replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'_')||'Planung';
+/* ---------- Sichern ohne Download: verknüpfte Datei (Chrome/Edge), dauerhafter Speicher, Teilen (Safari/iOS) ---------- */
+const FS_OK=HAS_PICKER&&typeof window.showOpenFilePicker==='function'&&'indexedDB' in window;
+const LINK={};let PERSIST=null,linkTimer=null;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('planx',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function hStore(id,h){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('h','readwrite'),s=t.objectStore('h');h?s.put(h,id):s.delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){console.warn(e)}}
+async function hAll(){try{const db=await idb();return await new Promise(res=>{const o={},q=db.transaction('h').objectStore('h').openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue()}else res(o)};q.onerror=()=>res(o)})}catch(e){return{}}}
+async function linkInit(){
+  try{if(navigator.storage&&navigator.storage.persist){PERSIST=await navigator.storage.persisted();if(!PERSIST)PERSIST=await navigator.storage.persist()}}catch(e){}
+  if(FS_OK){const all=await hAll();for(const id in all){if(!S.plans[id]){hStore(id,null);continue}let perm='prompt';try{perm=await all[id].queryPermission({mode:'readwrite'})}catch(e){}LINK[id]={h:all[id],perm}}}
+  head();if(tab()==='planungen')render()}
+const textOf=p=>JSON.stringify(toFile(p),null,1);
+async function linkWrite(id){const L=LINK[id],p=S.plans[id];if(!L||!p||L.perm!=='granted')return false;
+  try{const w=await L.h.createWritable();await w.write(new Blob([textOf(p)],{type:'application/json'}));await w.close();L.last=Date.now();L.err=null;p.dirty=false;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}head();return true}
+  catch(e){L.err=e.message||String(e);if(e&&e.name==='NotAllowedError')L.perm='prompt';head();return false}}
+/* nach jeder Änderung: verknüpfte Dateien kurz verzögert schreiben */
+function linkSchedule(){if(!FS_OK)return;clearTimeout(linkTimer);linkTimer=setTimeout(()=>{for(const id in LINK)if(S.plans[id]&&S.plans[id].dirty)linkWrite(id)},800)}
+async function linkGrant(id){const L=LINK[id];if(!L)return false;try{L.perm=await L.h.requestPermission({mode:'readwrite'})}catch(e){L.perm='denied'}if(L.perm==='granted')await linkWrite(id);head();return L.perm==='granted'}
+async function linkNew(id){const p=S.plans[id];try{const h=await window.showSaveFilePicker({id:'planx',suggestedName:fname(p)+'.planx',types:[{description:'PlanX-Planung',accept:{'application/json':['.planx']}}]});
+    LINK[id]={h,perm:'granted'};await hStore(id,h);await linkWrite(id);return h.name}
+  catch(e){if(e&&e.name==='AbortError')return null;msg('Speichern nicht möglich: '+(e.message||e));return null}}
+async function linkUnlink(id){delete LINK[id];await hStore(id,null);head();render()}
+/* Datei öffnen und verknüpfen (Chrome/Edge) */
+async function linkOpen(){let h;try{[h]=await window.showOpenFilePicker({id:'planx',types:[{description:'PlanX-Planung',accept:{'application/json':['.planx','.json']}}]})}catch(e){return}
+  let perm='prompt';try{perm=await h.requestPermission({mode:'readwrite'})}catch(e){}
+  const t=await (await h.getFile()).text();let o;try{o=JSON.parse(t);if(o.planx_format==null)throw new Error('Keine PlanX-Datei (planx_format fehlt).')}catch(err){msg('Datei ist keine gültige PlanX-Planung: '+(err.message||err));return}
+  const r=fromFile(o);let same=null;for(const id in LINK){try{if(await LINK[id].h.isSameEntry(h)){same=id;break}}catch(e){}}
+  snap();if(same){r.p.id=same}r.p.dirty=false;S.plans[r.p.id]=r.p;S.cur=r.p.id;LINK[r.p.id]={h,perm};await hStore(r.p.id,h);save();render();
+  msg((same?'Planung aus der Datei neu geladen: ':'Planung geladen und verknüpft: ')+h.name+(perm==='granted'?' – Änderungen werden automatisch gespeichert.':''));loadWarn(r.warn)}
+/* Teilen (Safari, iPhone/iPad): Datei an „In Dateien sichern“, Mail, AirDrop … */
+const shareFile=p=>new File([textOf(p)],fname(p)+'.planx',{type:'application/json'});
+const CAN_SHARE=(()=>{try{return !FS_OK&&!!navigator.canShare&&navigator.canShare({files:[new File(['{}'],'t.planx',{type:'application/json'})]})}catch(e){return false}})();
+async function sharePlan(p){try{await navigator.share({files:[shareFile(p)],title:p.co.name||'PlanX-Planung'});p.dirty=false;save();render();msg('Geteilt.')}catch(e){if(e&&e.name==='AbortError'){msg('Teilen abgebrochen.');return}msg('Teilen nicht möglich – bitte Speichern verwenden.')}}
+function linkBadge(p){const L=LINK[p.id];if(!L)return '';const t=L.last?new Date(L.last).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}):'';
+  return L.perm==='granted'?(L.err?`⚠ ${esc(L.h.name)}`:`🔗 ${esc(L.h.name)}${t?' · '+t:''}`):`🔗 ${esc(L.h.name)} – Zugriff erlauben`}
+function saveBox(){const p=P(),L=LINK[p.id];
+  const st=PERSIST===true?'<span class="pos">✓ dauerhaft – der Browser löscht die Daten nicht von selbst</span>':PERSIST===false?'nicht garantiert – bei Speicherknappheit oder beim Löschen der Browserdaten können Planungen verloren gehen; eine Datei-Sicherung schützt davor':'unbekannt';
+  return `<h3>Sicherung von „${esc(p.co.name||'Ohne Namen')}“</h3><div class="card">${FS_OK?(L?`<p style="margin-top:0"><b>${linkBadge(p)}</b><br><span class="hint">Jede Änderung wird automatisch in diese Datei geschrieben.${L.perm!=='granted'?' Nach dem Neustart des Browsers einmal Zugriff erlauben.':''}${L.err?' Letzter Fehler: '+esc(L.err):''}</span></p>
+     <div class="row">${L.perm!=='granted'?'<button class="btn pri" data-a="linkGrant">Zugriff erlauben</button>':'<button class="btn" data-a="json">Jetzt speichern</button>'}<button class="btn" data-a="linkNew">Andere Datei wählen …</button><button class="btn" data-a="linkUnlink">Verknüpfung lösen</button></div>`
+    :`<p style="margin-top:0">Noch nicht mit einer Datei verknüpft. Wähle einmal einen Speicherort – danach speichert PlanX jede Änderung automatisch dorthin. Tipp: ein iCloud-Drive-, OneDrive- oder Nextcloud-Ordner sichert zusätzlich in der Cloud.</p><div class="row"><button class="btn pri" data-a="linkNew">Mit Datei verknüpfen …</button></div>`)
+   :`<p style="margin-top:0">Automatisches Speichern in eine Datei unterstützen nur Chrome und Edge. Hier: ${CAN_SHARE?'<b>Teilen</b> (z. B. „In Dateien sichern“, iCloud Drive, AirDrop, Mail) oder ':''}<b>Speichern</b> als Download.</p><div class="row">${CAN_SHARE?'<button class="btn pri" data-a="share">⤴ Teilen …</button>':''}<button class="btn" data-a="json">⤓ Speichern (Download)</button></div>`}
+   <p class="hint" style="margin-bottom:0">Browserspeicher: ${st}.</p></div>`}
+
 function reportHTML(){const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(P().co.name||'Finanzplan')} – Planrechnung</title><style>${css}\n#rep{display:block}body{padding:24px}</style></head><body><div id="rep" class="rp">${report(P())}</div></body></html>`}
 /* ---------- Import Plan4You-Export (HTML oder kopierter Text) ---------- */
 const MONN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -1079,6 +1158,8 @@ function act(a,el){const p=P(),d=D(),ds=el.dataset;
   case 'applyU':snap();d.umsatz.forEach(u=>{if(u.typ==='D'){growArr(u.ums,(1+p.meta.pChg/100)*(1+p.meta.qChg/100)*100-100,'sum')}else{growArr(u.preis,p.meta.pChg,'rate');growArr(u.q,p.meta.qChg,'sum')}});break;
   case 'applyP':snap();d.personal.forEach(e=>{for(let y=1;y<4;y++)e.brutto[y]=Math.round(e.brutto[y-1]*(1+p.meta.gChg/100)*100)/100});break;
   case 'applyK':snap();[...AUFW.map(([k])=>d.aufw[k]),...d.aufw.weitere.map(w=>w.w)].forEach(a=>growArr(a,p.meta.kChg,'sum'));break;
+  case 'kmode':{snap();const v=ds.v,m=p.meta;if(v==='sofort'){m.zzK=0;m.anzP=0;m.anzT=0}else if(v==='ziel'){m.anzP=0;m.anzT=0;if(!+m.zzK)m.zzK=30}else{m.zzK=0;if(!+m.anzP)m.anzP=30;if(!+m.anzT)m.anzT=30}break}
+  case 'umode':{snap();const v=ds.v,m=p.meta;m.ku=v==='ku';m.ustLiq=v==='liq';break}
   case 'undo':if(!undo.length)return;redo.push(JSON.stringify(S));S=JSON.parse(undo.pop());break;
   case 'redo':if(!redo.length)return;undo.push(JSON.stringify(S));S=JSON.parse(redo.pop());break;
   case 'vNow':autoVersion(true);render();msg('Version angelegt.');return;
@@ -1091,7 +1172,7 @@ function act(a,el){const p=P(),d=D(),ds=el.dataset;
   case 'open':S.cur=ds.id;break;
   case 'dupPlan':{snap();const n=JSON.parse(JSON.stringify(S.plans[ds.id]));n.id=uid();n.co.name=(n.co.name||'Planung')+' (Kopie)';n.created=new Date().toLocaleString('de-AT');S.plans[n.id]=n;break}
   case 'sample':{snap();const n=samplePlan();S.plans[n.id]=n;S.cur=n.id;break}
-  case 'delPlan':{const x=S.plans[ds.id];confirmDlg(`<h3 style="margin-top:0">Planung „${esc(x.co.name||'Ohne Namen')}“ löschen?</h3>`,()=>{snap();delete S.plans[ds.id];if(!Object.keys(S.plans).length){const n=newPlan();S.plans[n.id]=n}if(!S.plans[S.cur])S.cur=Object.keys(S.plans)[0];save();render()});return}
+  case 'delPlan':{const x=S.plans[ds.id];confirmDlg(`<h3 style="margin-top:0">Planung „${esc(x.co.name||'Ohne Namen')}“ löschen?</h3>${LINK[ds.id]?`<p class="hint">Die verknüpfte Datei ${esc(LINK[ds.id].h.name)} bleibt erhalten.</p>`:''}`,()=>{snap();if(LINK[ds.id]){delete LINK[ds.id];hStore(ds.id,null)}delete S.plans[ds.id];if(!Object.keys(S.plans).length){const n=newPlan();S.plans[n.id]=n}if(!S.plans[S.cur])S.cur=Object.keys(S.plans)[0];save();render()});return}
   case 'actSc':p.act=+ds.i;break;
   case 'copySc':if(p.sc.length>=3)return;snap();p.sc.push({name:p.sc[+ds.i].name+' (Kopie)',d:JSON.parse(JSON.stringify(p.sc[+ds.i].d))});break;
   case 'newSc':if(p.sc.length>=3)return;snap();p.sc.push({name:'Szenario '+(p.sc.length+1),d:emptyData()});break;
@@ -1099,8 +1180,13 @@ function act(a,el){const p=P(),d=D(),ds=el.dataset;
   case 'print':$('#rep').innerHTML=report(p);try{window.print()}catch(e){msg('Drucken wird hier nicht unterstützt.')}return;
   case 'html':saveAs(fname(p)+'_Planrechnung.html',reportHTML(),'text/html','HTML-Bericht','.html').then(n=>{if(n)msg('Gespeichert: '+n)});return;
   case 'json':{const x=ds.id?S.plans[ds.id]:p;
+    if(FS_OK){const L=LINK[x.id];(L?(L.perm==='granted'?linkWrite(x.id):linkGrant(x.id)):linkNew(x.id)).then(n=>{if(!n){msg(L?'Kein Zugriff auf die Datei.':'Speichern abgebrochen.');return}x.dirty=false;save();render();msg('Gespeichert in '+(LINK[x.id]?LINK[x.id].h.name:'Datei')+' – weitere Änderungen werden automatisch gespeichert.')});return}
     saveAs(fname(x)+'.planx',JSON.stringify(toFile(x),null,1),'application/json','PlanX-Planung','.planx').then(n=>{if(!n){msg('Speichern abgebrochen.');return}x.dirty=false;save();msg('Gesichert: '+n+(HAS_PICKER?'':' (Download-Ordner laut Safari-Einstellung)'));render()});return}
-  case 'import':$('#fileIn').click();return;
+  case 'import':if(FS_OK){linkOpen();return}$('#fileIn').click();return;
+  case 'linkNew':linkNew(p.id).then(n=>{if(n){p.dirty=false;save();render();msg('Verknüpft mit '+n+'.')}});return;
+  case 'linkGrant':linkGrant(p.id).then(ok=>{render();msg(ok?'Zugriff erlaubt – gespeichert.':'Kein Zugriff erteilt.')});return;
+  case 'linkUnlink':linkUnlink(p.id);msg('Verknüpfung gelöst. Die Datei bleibt erhalten.');return;
+  case 'share':sharePlan(ds.id?S.plans[ds.id]:p);return;
   case 'p4y':importDlg();return;
   case 'ai':aiDlg();return;
   default:return}
@@ -1112,13 +1198,14 @@ $('#main').addEventListener('change',e=>{const el=e.target;if(el.id==='pieY'){PI
 const autoGrow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
 $('#main').addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('ag')){autoGrow(t);const c=document.querySelector(`[data-cnt="${t.dataset.f}"]`);if(c)c.textContent=t.value.length+'/500'}});
 $('#main').addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.sens;if(!k)return;SENS[k]=k==='zz'?t.value:+t.value;const o=document.querySelector(`[data-so="${k}"]`);if(o)o.textContent=(SENS[k]>0?'+':'')+SENS[k]+' %';const b=$('#sensOut');if(b)b.innerHTML=sensOut()});
-$('#main').addEventListener('toggle',e=>{if(e.target.id==='pitchBox'){PITCH_OPEN=e.target.open;e.target.querySelectorAll('textarea.ag').forEach(autoGrow)}},true);
+$('#main').addEventListener('toggle',e=>{const o=e.target.dataset&&e.target.dataset.open;if(o){e.target.open?OPEN.add(o):OPEN.delete(o)}if(e.target.id==='pitchBox'){PITCH_OPEN=e.target.open;e.target.querySelectorAll('textarea.ag').forEach(autoGrow)}},true);
 $('#main').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='newU'||e.target.id==='newW')){e.preventDefault();act(e.target.id==='newU'?'addU':'addW',e.target)}});
 $('#planSel').addEventListener('change',e=>{S.cur=e.target.value;save();render()});
 $('#scSel').addEventListener('change',e=>{P().act=+e.target.value;save();render()});
-$('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(o.planx_format==null)throw new Error('Keine PlanX-Datei (planx_format fehlt).');const r=fromFile(o);snap();r.p.dirty=false;S.plans[r.p.id]=r.p;S.cur=r.p.id;save();render();msg('Planung geladen.');
-      if(r.warn.length){dlgF.innerHTML=`<h3 style="margin-top:0">Planung geladen – bitte prüfen</h3><ul style="padding-left:20px">${r.warn.map(w=>`<li class="hint" style="margin:0 0 4px">${esc(w)}</li>`).join('')}</ul><div class="row" style="justify-content:flex-end"><button class="btn pri" value="x">OK</button></div>`;dlg.onclose=null;dlg.showModal()}}
+$('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(o.planx_format==null)throw new Error('Keine PlanX-Datei (planx_format fehlt).');const r=fromFile(o);snap();r.p.dirty=false;S.plans[r.p.id]=r.p;S.cur=r.p.id;save();render();msg('Planung geladen.');loadWarn(r.warn)}
     catch(err){msg('Datei ist keine gültige PlanX-Planung: '+(err.message||err))}});e.target.value=''});
+function loadWarn(warn){
+      if(warn.length){dlgF.innerHTML=`<h3 style="margin-top:0">Planung geladen – bitte prüfen</h3><ul style="padding-left:20px">${warn.map(w=>`<li class="hint" style="margin:0 0 4px">${esc(w)}</li>`).join('')}</ul><div class="row" style="justify-content:flex-end"><button class="btn pri" value="x">OK</button></div>`;dlg.onclose=null;dlg.showModal()}}
 function commitActive(){const ae=document.activeElement,d=ae&&ae.dataset;if(d&&(d.g||d.x||d.tf!=null||d.sc!=null)&&ae.value!==ae.defaultValue&&ae.type!=='checkbox'&&ae.type!=='radio'){snap();apply(ae);save();return true}return false}
 document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=(e.key||'').toLowerCase(),inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if(mod&&k==='s'){e.preventDefault();commitActive();act('json',document.body);return}
@@ -1139,7 +1226,7 @@ $('#main').addEventListener('paste',e=>{const el=e.target;if(!el.dataset||!el.da
     do{tr=tr.nextElementSibling}while(tr&&!tr.querySelector('input[data-g]'))}
   save();render();msg(n+' Werte eingefügt.')});
 /* Mehrere Tabs: Änderungen aus anderen Tabs übernehmen, damit nichts überschrieben wird */
-window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.plans)return;const cur=S&&S.cur;S=n;if(cur&&S.plans[cur])S.cur=cur;else if(!S.plans[S.cur])S.cur=Object.keys(S.plans)[0];render();const s=$('#saved');if(s){s.textContent='↻ aus anderem Tab';s.title='Änderungen aus einem anderen Tab übernommen'}}catch(x){}});
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.plans)return;const cur=S&&S.cur;S=n;if(cur&&S.plans[cur])S.cur=cur;else if(!S.plans[S.cur])S.cur=Object.keys(S.plans)[0];render();linkInit();const s=$('#saved');if(s){s.textContent='↻ aus anderem Tab';s.title='Änderungen aus einem anderen Tab übernommen'}}catch(x){}});
 /* Online-Version: Hinweis auf die Datei-Version (einmal ausblendbar) */
 if(/^https?:$/.test(location.protocol)){document.querySelectorAll('.web-only').forEach(e=>e.hidden=false);let off=false;try{off=localStorage.getItem('planx.dlHint')==='off'}catch(e){}
   const bar=$('#dlBar');if(bar&&!off)bar.hidden=false;$('#dlX').addEventListener('click',()=>{bar.hidden=true;try{localStorage.setItem('planx.dlHint','off')}catch(e){}})}
@@ -1150,7 +1237,7 @@ window.addEventListener('beforeunload',e=>{const ae=document.activeElement,d=ae&
   if(d&&(d.g||d.x||d.tf!=null||d.sc!=null)&&ae.value!==ae.defaultValue){try{apply(ae);snap();save()}catch(err){}}
   if(saveFail||Object.values(S.plans).some(x=>x.dirty)){e.preventDefault();e.returnValue='Es gibt Änderungen, die noch nicht als Datei gesichert sind.';return e.returnValue}});
 window.addEventListener('beforeprint',()=>{$('#rep').innerHTML=report(P())});
-applyTheme(getTheme());load();Object.values(S.plans).forEach(migrate);render();
+applyTheme(getTheme());load();Object.values(S.plans).forEach(migrate);render();linkInit();
 window.__p4l={calc,P,D,S:()=>S};
 }
 </script>
